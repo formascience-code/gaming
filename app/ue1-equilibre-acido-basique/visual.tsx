@@ -159,20 +159,60 @@ function RenalAcidExcretion({ solved }: { solved: boolean }) {
   </Frame>;
 }
 
-const buffers = [
-  { title: 'CO₂ / HCO₃⁻', where: 'Plasma · extracellulaire', kind: 'Ouvert', share: '55 %', color: '#d5e4ef' },
-  { title: 'Hémoglobine', where: 'Dans les hématies', kind: 'Fermé', share: '40 %', color: '#efd3ce' },
-  { title: 'Autres protéines et phosphates', where: 'Surtout intracellulaire', kind: 'Fermés', share: '5 %', color: '#dee8d9' },
-];
+const bufferColors = ['#d5e4ef', '#efd3ce', '#dee8d9'];
+
+function BufferCompartments({ id, solved }: { id: string; solved: Progress['solved'] }) {
+  const open = Boolean(solved.estomac);
+  const locationsVisible = Boolean(solved['bicarbonate-sang'] || id === 'pancreas');
+  const shares = Boolean(solved.pancreas);
+  const co2Path = 'M503 226C557 228 580 193 585 153Q589 125 607 116L607 78';
+  return <>
+    <path d="M64 136H470C512 136 530 164 530 216S508 298 470 298H64Z" fill="#f5d9d3" stroke="#ae716d" strokeWidth="2"/>
+    <path d="M64 147H468M64 287H468" fill="none" stroke="#d6a19a"/>
+    <ellipse cx="64" cy="217" rx="18" ry="81" fill="#f6e4dd" stroke="#ae716d" strokeWidth="2"/>
+    <Label x={139} y={171}>Plasma</Label>
+    <ellipse cx="313" cy="219" rx="84" ry="38" fill="#ad5c59" stroke="#854843" strokeWidth="2"/>
+    <ellipse cx="313" cy="212" rx="82" ry="32" fill="#d48b81" stroke="#854843" strokeWidth="1.5"/>
+    <ellipse cx="313" cy="207" rx="36" ry="11" fill="#bf736a"/>
+    <Label x={313} y={277}>Hématie</Label>
+    <path d="M165 335C209 313 390 317 438 346C473 368 470 431 423 452C379 472 213 474 171 449C127 423 127 353 165 335Z" fill="#e5e9db" stroke="#8b9983" strokeWidth="2"/>
+    <ellipse cx="186" cy="406" rx="24" ry="34" fill="#c5cbb6" stroke="#8b9983"/>
+    <Label x={308} y={359}>Cellule des tissus</Label>
+    <path d="M596 72V113C572 118 559 135 560 155C561 178 580 193 607 192C634 193 653 178 654 155C655 135 642 118 618 113V72"
+      fill="#f9e5d5" stroke="#a58070" strokeWidth="2"/>
+    <ellipse cx="607" cy="72" rx="11" ry="4" fill="#fff5eb" stroke="#a58070" strokeWidth="1.5"/>
+    <text x="659" y="155" fontSize="13" fill="#654c47">Alvéole</text>
+    {open && <g className={styles.reveal}>
+      <path d={co2Path} fill="none" stroke="#536b68" strokeWidth="1.7" markerEnd="url(#acid-arrow)"/>
+      <MovingParticle path={co2Path} color="#8e4b47"/>
+      <text x="564" y="248" fontSize="13" fill="#654c47">CO₂ vers l’alvéole</text>
+      <text x="627" y="91" fontSize="13" fill="#654c47">Air expiré</text>
+      <Label x={146} y={209}>CO₂ / HCO₃⁻</Label>
+      <text x="146" y="231" textAnchor="middle" fontSize="13" fill="#654c47">Tampon ouvert</text>
+    </g>}
+    {locationsVisible && <g className={styles.reveal}>
+      <text x="313" y="221" textAnchor="middle" fontSize="14" fontWeight="700" fill="#371e1d">Hb + H⁺ ⇌ HHb</text>
+      <text x="382" y="277" fontSize="12" fill="#654c47">· fermé</text>
+      <text x="327" y="396" textAnchor="middle" fontSize="14" fill="#304235">Protéines et phosphates · fermés</text>
+      <text x="327" y="424" textAnchor="middle" fontSize="15" fill="#304235">HPO₄²⁻ + H⁺ ⇌ H₂PO₄⁻</text>
+    </g>}
+    {shares && <g className={styles.reveal}>
+      <Label x={146} y={265}>55 %</Label>
+      <Label x={476} y={277}>40 %</Label>
+      <Label x={323} y={450}>5 %</Label>
+      <text x="360" y="501" textAnchor="middle" fontSize="13" fill="#654c47">Répartition du pouvoir tampon selon le bilan du cours</text>
+    </g>}
+  </>;
+}
 
 function BufferScene({ id, solved }: { id: string; solved: Progress['solved'] }) {
   const timing = id === 'polarite';
   return <Frame label={timing ? 'Temporalité de la régulation du pH' : 'Systèmes tampons, compartiments et proportions'}>
-    <Label x={360} y={71}>{timing ? 'Après une perturbation du pH' : 'Où agissent les tampons ?'}</Label>
+    <Label x={360} y={timing ? 71 : 49}>{timing ? 'Après une perturbation du pH' : 'Les tampons dans l’organisme'}</Label>
     {timing ? <>
       <path d="M108 260H605" fill="none" stroke="#536b68" strokeWidth="2" markerEnd="url(#acid-arrow)"/>
       {[145, 360, 570].map((x, index) => <g key={x}>
-        <circle cx={x} cy="260" r="22" fill={buffers[index].color} stroke="#77978b"/>
+        <circle cx={x} cy="260" r="22" fill={bufferColors[index]} stroke="#77978b"/>
         <Label x={x} y={266}>{index + 1}</Label>
       </g>)}
       <text x="603" y="286" textAnchor="end" fontSize="13">Temps</text>
@@ -183,17 +223,7 @@ function BufferScene({ id, solved }: { id: string; solved: Progress['solved'] })
         <text x="570" y="350" textAnchor="middle" fontSize="14">Adaptation plus lente</text>
         <MovingParticle path="M145 260H570" color="#4f8170"/>
       </g>}
-    </> : buffers.map((buffer, index) => {
-      const y = 111 + index * 113;
-      return <g key={buffer.title}>
-        <rect x="60" y={y} width="600" height="93" rx="15" fill={buffer.color} stroke="#a09685"/>
-        <Label x={277} y={y + 35}>{buffer.title}</Label>
-        {(id === 'pancreas' || solved['bicarbonate-sang']) && <text x="277" y={y + 65} textAnchor="middle" fontSize="14">{buffer.where}</text>}
-        {solved.estomac && <text x="511" y={y + 37} textAnchor="middle" fontSize="14">{buffer.kind}</text>}
-        {solved.pancreas && <text x="572" y={y + 65} textAnchor="middle" fontSize="20" fontWeight="700">{buffer.share}</text>}
-      </g>;
-    })}
-    {id === 'estomac' && solved.estomac && <Label x={360} y={492}>Le CO₂ du tampon ouvert peut être expiré.</Label>}
+    </> : <BufferCompartments key={id} id={id} solved={solved}/>}
   </Frame>;
 }
 
