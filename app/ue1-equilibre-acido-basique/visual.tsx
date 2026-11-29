@@ -98,11 +98,18 @@ function AcidOrigins({ solved }: { solved: boolean }) {
     <Label x={193} y={374}>Acides fixes</Label>
     <Label x={535} y={374}>CO₂ · composante volatile</Label>
     {solved && <g className={styles.reveal}>
-      <path d="M193 393V435" fill="none" stroke="#5a8273" strokeWidth="2.2" strokeLinecap="round" markerEnd="url(#acid-origins-arrow)"/><path d="M535 393V435" fill="none" stroke="#597d96" strokeWidth="2.2" strokeLinecap="round" markerEnd="url(#acid-origins-arrow)"/>
-      <Label x={193} y={465}>Reins → urine</Label>
-      <Label x={535} y={465}>Poumons → air expiré</Label>
-      <MovingParticle path="M193 392V432" color="#4f8170"/>
-      <MovingParticle path="M535 392V432" color="#537e9a"/>
+      <g transform="translate(126 402)">
+        <path d="M29 0C12 -2 3 13 3 30C3 48 15 60 29 57C39 55 44 46 40 40C37 36 29 37 29 30C29 24 37 23 41 19C48 12 40 1 29 0Z"
+          fill="#d3a098" stroke="#936864" strokeWidth="1.7"/>
+        <path d="M31 32Q42 35 42 47V65" fill="none" stroke="#ad8177" strokeWidth="2.8" strokeLinecap="round"/>
+      </g>
+      <Label x={221} y={439}>Urine</Label>
+      <g transform="translate(457 400)" stroke="#a97676" strokeWidth="1.7" strokeLinejoin="round">
+        <path d="M25 10C15 9 5 24 2 41C0 53 8 58 18 54C26 51 30 46 30 39V16Q30 10 25 10Z" fill="#e2b0ab"/>
+        <path d="M44 10C54 9 64 24 67 41C69 53 61 58 51 54C43 51 39 46 39 39V16Q39 10 44 10Z" fill="#e2b0ab"/>
+        <path d="M34.5 0V23M34.5 23L18 35M34.5 23L51 35" fill="none" stroke="#886968" strokeWidth="2.4" strokeLinecap="round"/>
+      </g>
+      <Label x={586} y={439}>Air expiré</Label>
     </g>}
   </Frame>;
 }
