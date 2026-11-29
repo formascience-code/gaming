@@ -5,13 +5,13 @@ import { GameHeader } from '../game-header';
 import { GameObjective } from '../game-objective';
 import { Quiz, Results, Stethoscope, type Progress, type Question } from '../quiz';
 import { acidMissions, acidQuestions, acidTitle, missionSummaries } from './questions';
-import { AcidBalances, Anatomy, Davenport, Detail, siteLabel } from './visual';
+import { AcidBalances, Anatomy, Davenport, Detail, siteLabel, anatomyZoomMs } from './visual';
 import styles from './visual.module.css';
 import { readAcid, saveAcid } from './progress';
 
 const hints = [
-  'Explore le muscle du bras, puis suis le devenir du pyruvate et les échanges à la membrane.',
-  'Repère les sécrétions de l’estomac et du pancréas.',
+  'Repère les sources alimentaires et métaboliques, puis suis le CO₂ produit dans le muscle.',
+  'Dans le sang, compare les tampons, puis suis le relais des poumons et des reins.',
   'Suis le CO₂ des tissus jusqu’à l’air expiré.',
   'Suis le filtrat du glomérule vers les tubules du néphron.',
   'Place le point du bilan sur le diagramme de Davenport et interprète-le.',
@@ -56,9 +56,8 @@ export default function AcidGame() {
   const location = siteLabel(mission);
   const balance = current?.id === 'trouble' || current?.id === 'compensation' || current?.id === 'isobares' ? current.id : null;
   const graph = mission === 5 && focused && !balance;
-  const membrane = current?.id === 'mct';
   const sceneTitle = !focused ? locating || zooming ? location : 'Vue d’ensemble' : graph ? 'Diagramme de Davenport'
-    : balance ? 'Balances acido-basiques' : mission === 1 ? membrane ? 'Membrane plasmique' : 'Cellule · métabolisme du glucose' : location;
+    : balance ? 'Balances acido-basiques' : mission === 1 ? 'Origine des acides' : location;
   const following = quiz ? acidQuestions[acidQuestions.indexOf(quiz) + 1] : undefined;
   const group = acidQuestions.filter(question => question.mission === mission);
   const earned = group.filter(question => progress.solved[question.id]).length;
@@ -102,37 +101,12 @@ export default function AcidGame() {
     }
   }
 
-  function explore() {
-    if (!ready || zoomTimer.current !== null) return;
-    const arrive = () => {
-      if (quiz || showDebrief || !next) setFocused(true);
-      else open(next);
-    };
-
+  function travel(arrive: () => void) {
+    if (zoomTimer.current !== null) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       arrive();
       return;
     }
-
-    setZooming(true);
-    zoomTimer.current = window.setTimeout(() => {
-      zoomTimer.current = null;
-      setZooming(false);
-      arrive();
-    }, mission === 2 ? 1350 : 650);
-  }
-
-  function leaveDebrief() {
-    persist({ ...progress, debrief: undefined });
-    if (!next) {
-      setResults(true);
-      return;
-    }
-    if (next.mission !== 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      open(next);
-      return;
-    }
-
     setFocused(false);
     setLocating(true);
     if (window.matchMedia('(max-width: 900px)').matches) {
@@ -144,9 +118,23 @@ export default function AcidGame() {
       zoomTimer.current = window.setTimeout(() => {
         zoomTimer.current = null;
         setZooming(false);
-        open(next);
-      }, 1350);
-    }, 650);
+        arrive();
+      }, anatomyZoomMs);
+    }, 800);
+  }
+
+  function explore() {
+    if (!ready) return;
+    travel(() => {
+      if (quiz || showDebrief || !next) setFocused(true);
+      else open(next);
+    });
+  }
+
+  function leaveDebrief() {
+    persist({ ...progress, debrief: undefined });
+    if (next) travel(() => open(next));
+    else setResults(true);
   }
 
   return <main className="shell">
@@ -210,7 +198,7 @@ export default function AcidGame() {
               setPoint(index);
               if (index === 0 && next?.id === 'point' && !quiz && !debrief) open(next, true);
             }}/> : focused && balance ? <AcidBalances key={balance} id={balance} solved={Boolean(progress.solved[balance])}/> : focused && mission < 5
-              ? <Detail mission={mission} id={current?.mission === mission ? current.id : acidQuestions.find(question => question.mission === mission)!.id} membrane={membrane} solved={progress.solved}/>
+              ? <Detail mission={mission} id={current?.mission === mission ? current.id : acidQuestions.find(question => question.mission === mission)!.id} solved={progress.solved}/>
               : <Anatomy mission={mission} zooming={zooming} onEnter={explore}/>}
           </div>
         </section>
@@ -227,6 +215,7 @@ export default function AcidGame() {
           if (zoomTimer.current !== null) window.clearTimeout(zoomTimer.current);
           zoomTimer.current = null;
           setZooming(false);
+          setLocating(false);
           setQuiz(null); setFocused(false); start.current?.focus(); }}
         onContinue={() => {
           if (debrief || !following) {

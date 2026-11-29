@@ -4,7 +4,7 @@ import styles from './visual.module.css';
 
 const locations = [
   { x: 115, y: 616, label: 'Muscle du bras' },
-  { x: 718, y: 759, label: 'Appareil digestif' },
+  { x: 969, y: 524, label: 'Sang et compartiments cellulaires' },
   { x: 357, y: 449, label: 'Poumons et sang' },
   { x: 755, y: 950, label: 'Reins' },
   { x: 969, y: 524, label: 'Vaisseaux du bras' },
@@ -14,6 +14,8 @@ export function siteLabel(mission: number) {
   return locations[mission - 1].label;
 }
 
+export const anatomyZoomMs = 1400;
+
 export function Anatomy({ mission, zooming, onEnter }: { mission: number; zooming: boolean; onEnter: () => void }) {
   const point = locations[mission - 1];
   const scale = mission === 2 ? 2.2 : 3.3;
@@ -22,7 +24,7 @@ export function Anatomy({ mission, zooming, onEnter }: { mission: number; zoomin
       '--zoom-x': `${551.5 - point.x * scale}px`,
       '--zoom-y': `${713 - point.y * scale}px`,
       '--zoom-scale': scale,
-      '--zoom-duration': mission === 2 ? '1.35s' : '.65s',
+      '--zoom-duration': `${anatomyZoomMs}ms`,
     } as CSSProperties}>
     <image href="/acido/torse-trait.webp" width="1103" height="1426"/>
     <g className={styles.hotspot} transform={`translate(${point.x} ${point.y})`}
@@ -49,49 +51,69 @@ function Label({ x, y, children }: { x: number; y: number; children: ReactNode }
   return <text x={x} y={y} textAnchor="middle" className={styles.label}>{children}</text>;
 }
 
-function Digestive({ id, solved }: { id: string; solved: Progress['solved'] }) {
-  const pancreas = id === 'pancreas';
-  const highlightBasolateral = id === 'bicarbonate-sang';
-  return <Frame label={pancreas ? 'Cellule canalaire du pancréas et sécrétion de bicarbonates' : 'Cellule pariétale de l’estomac et sécrétion acide'}>
-    <rect x="35" y="100" width="170" height="360" rx="24" fill="#cedce4"/>
-    <rect x="515" y="100" width="170" height="360" rx="24" fill="#e9caa9"/>
-    <path d="M218 99 Q359 83 501 99 Q515 101 515 115 V444 Q515 458 501 460 Q359 475 218 460 Q204 458 204 444 V115 Q204 101 218 99Z" fill="#e4bcb9" stroke="#905958" strokeWidth="4"/>
-    <ellipse cx="337" cy="386" rx="42" ry="29" fill="#c6a1b8" stroke="#9d7496" strokeWidth="2"/>
-    <Label x={120} y={81}>Interstitium</Label><Label x={600} y={81}>{pancreas ? 'Lumière du canal' : 'Lumière gastrique'}</Label>
-    <Label x={363} y={153}>{pancreas ? 'Cellule canalaire' : 'Cellule pariétale'}</Label>
-    <Label x={205} y={496}>Pôle basolatéral</Label><Label x={515} y={496}>Pôle apical</Label>
-    <rect x="187" y="212" width="34" height="67" rx="12" fill="#8bbeb9" stroke="#567d79" strokeWidth="2"/>
-    <rect x="497" y="212" width="36" height="67" rx="12" fill="#d7938c" stroke="#965951" strokeWidth="2"/>
-    {pancreas
-      ? <rect x="582" y="194" width="58" height="36" rx="10" fill="#f8df92"/>
-      : highlightBasolateral
-        ? <rect x="89" y="197" width="63" height="34" rx="10" fill="#b8dcd3"/>
-        : <rect x="582" y="197" width="47" height="34" rx="10" fill="#f4bcab"/>}
-    {pancreas ? <>
-      <Arrow path="M106 238H286"/><Label x={119} y={224}>Na⁺ + HCO₃⁻</Label>
-      <Arrow path="M449 234H622"/><Label x={611} y={221}>HCO₃⁻</Label>
-      <Arrow path="M622 260H449"/><Label x={618} y={288}>Cl⁻</Label>
-      <Label x={515} y={316}>Échangeur Cl⁻/HCO₃⁻</Label>
-      <rect x="497" y="346" width="36" height="33" rx="7" fill="#a5bece" stroke="#617888" strokeWidth="2"/>
-      <Arrow path="M444 363H620"/><Label x={611} y={351}>Cl⁻</Label><Label x={518} y={414}>CFTR</Label>
-    </> : <>
-      <Arrow path="M270 235H109"/><Label x={121} y={222}>HCO₃⁻</Label>
-      <Arrow path="M109 258H270"/><Label x={121} y={285}>Cl⁻</Label>
-      <Arrow path="M447 234H619"/><Label x={605} y={221}>H⁺</Label>
-      <Arrow path="M619 260H447"/><Label x={608} y={286}>K⁺</Label>
-      <Label x={519} y={316}>H⁺/K⁺-ATPase</Label>
-      <rect x="498" y="359" width="35" height="29" rx="7" fill="#ad9abf" stroke="#7d658e" strokeWidth="2"/>
-      <Arrow path="M447 373H619"/><Label x={609} y={359}>Cl⁻</Label>
-    </>}
-    {solved[id] && <g className={styles.reveal} key={id}>
-      <rect x="95" y="508" width="530" height="26" rx="8" fill="#fff8e8"/>
-      <text x="360" y="526" textAnchor="middle" fill="#5e5045" fontSize="13">
-        {pancreas ? 'Le bicarbonate pancréatique tamponne l’acidité dans le duodénum.'
-          : highlightBasolateral ? 'Le bicarbonate quitte la cellule vers le milieu interstitiel.'
-          : id === 'polarite' ? 'Une perte prolongée de HCl gastrique peut entraîner une alcalose métabolique.'
-          : 'La sécrétion de H⁺ abaisse le pH de la lumière gastrique.'}
-      </text>
+function AcidSources({ fixed, solved }: { fixed: boolean; solved: boolean }) {
+  return <Frame label="Origine et élimination des acides">
+    <Label x={360} y={69}>D’où vient la charge acide ?</Label>
+    <rect x="56" y="108" width="250" height="76" rx="16" fill="#ede3cb" stroke="#ad9467"/>
+    <rect x="414" y="108" width="250" height="76" rx="16" fill="#eac9c1" stroke="#b58175"/>
+    <Label x={181} y={142}>Alimentation</Label>
+    <Label x={539} y={142}>Métabolisme</Label>
+    <text x="181" y="164" textAnchor="middle" fontSize="13">Apports et précurseurs alimentaires</text>
+    <text x="539" y="164" textAnchor="middle" fontSize="13">Ex. activité musculaire, catabolisme</text>
+    <Arrow path="M180 195V251"/>
+    <Arrow path="M539 195V251"/>
+    <Arrow path="M494 195L231 255"/>
+    <rect x="56" y="270" width="250" height="81" rx="16" fill={fixed ? '#d8e8dc' : '#edf2e9'} stroke="#779a87"/>
+    <rect x="414" y="270" width="250" height="81" rx="16" fill="#dae6ef" stroke="#7495ad"/>
+    <Label x={181} y={304}>Acides fixes</Label>
+    <Label x={539} y={304}>CO₂ · composante volatile</Label>
+    <text x="181" y="328" textAnchor="middle" fontSize="13">Ex. charge acide liée au sulfate</text>
+    <text x="539" y="328" textAnchor="middle" fontSize="13">CO₂ + H₂O ⇌ H⁺ + HCO₃⁻</text>
+    {solved && <g className={styles.reveal}>
+      <Arrow path="M181 361V416"/><Arrow path="M539 361V416"/>
+      <Label x={181} y={447}>Reins → urine</Label>
+      <Label x={539} y={447}>Poumons → air expiré</Label>
+      <MovingParticle path="M181 365V412" color="#4f8170"/>
+      <MovingParticle path="M539 365V412" color="#537e9a"/>
     </g>}
+  </Frame>;
+}
+
+const buffers = [
+  { title: 'CO₂ / HCO₃⁻', where: 'Plasma · extracellulaire', kind: 'Ouvert', share: '55 %', color: '#d5e4ef' },
+  { title: 'Hémoglobine', where: 'Dans les hématies', kind: 'Fermé', share: '40 %', color: '#efd3ce' },
+  { title: 'Autres protéines et phosphates', where: 'Surtout intracellulaire', kind: 'Fermés', share: '5 %', color: '#dee8d9' },
+];
+
+function BufferScene({ id, solved }: { id: string; solved: Progress['solved'] }) {
+  const timing = id === 'polarite';
+  return <Frame label={timing ? 'Temporalité de la régulation du pH' : 'Systèmes tampons, compartiments et proportions'}>
+    <Label x={360} y={71}>{timing ? 'Après une perturbation du pH' : 'Où agissent les tampons ?'}</Label>
+    {timing ? <>
+      <path d="M108 260H605" fill="none" stroke="#536b68" strokeWidth="2" markerEnd="url(#acid-arrow)"/>
+      {[145, 360, 570].map((x, index) => <g key={x}>
+        <circle cx={x} cy="260" r="22" fill={buffers[index].color} stroke="#77978b"/>
+        <Label x={x} y={266}>{index + 1}</Label>
+      </g>)}
+      <text x="603" y="286" textAnchor="end" fontSize="13">Temps</text>
+      {solved.polarite && <g className={styles.reveal}>
+        <Label x={145} y={325}>Tampons</Label><Label x={360} y={325}>Ventilation</Label><Label x={570} y={325}>Reins</Label>
+        <text x="145" y="350" textAnchor="middle" fontSize="14">Immédiate</text>
+        <text x="360" y="350" textAnchor="middle" fontSize="14">Relais rapide</text>
+        <text x="570" y="350" textAnchor="middle" fontSize="14">Adaptation plus lente</text>
+        <MovingParticle path="M145 260H570" color="#4f8170"/>
+      </g>}
+    </> : buffers.map((buffer, index) => {
+      const y = 111 + index * 113;
+      return <g key={buffer.title}>
+        <rect x="60" y={y} width="600" height="93" rx="15" fill={buffer.color} stroke="#a09685"/>
+        <Label x={277} y={y + 35}>{buffer.title}</Label>
+        {(id === 'pancreas' || solved['bicarbonate-sang']) && <text x="277" y={y + 65} textAnchor="middle" fontSize="14">{buffer.where}</text>}
+        {solved.estomac && <text x="511" y={y + 37} textAnchor="middle" fontSize="14">{buffer.kind}</text>}
+        {solved.pancreas && <text x="572" y={y + 65} textAnchor="middle" fontSize="20" fontWeight="700">{buffer.share}</text>}
+      </g>;
+    })}
+    {id === 'estomac' && solved.estomac && <Label x={360} y={492}>Le CO₂ du tampon ouvert peut être expiré.</Label>}
   </Frame>;
 }
 
@@ -131,14 +153,14 @@ function OxygenCurve({ solved }: { solved: boolean }) {
     </g>)}
     <text x="628" y="446" textAnchor="end" fontSize="14">PO₂ (mmHg)</text>
     <text x="117" y="479" fill="#476785" fontSize="14">Trait plein · pH de référence</text>
-    <text x="393" y="479" fill="#965951" fontSize="14">Pointillé · pH plus bas</text>
+    <text x="393" y="479" fill="#965951" fontSize="14">Pointillé · affinité réduite</text>
     {solved && <g className={styles.reveal}>
       <MovingParticle path={`M${release(26.6)}`} color="#476785"/>
       <MovingParticle path={`M${release(32)}`} color="#ac6b64"/>
       <circle cx={x(40)} cy={y(saturation(40, 32))} r="5" fill="#ac6b64"/>
       <text x={x(40) + 13} y={y(saturation(40, 32)) + 17} fontSize="14" fill="#8c4742">≈ 65 % · pH plus bas</text>
       <text x={x(40) - 12} y={y(75) - 11} textAnchor="end" fontSize="14" fill="#476785">≈ 75 %</text>
-      <text x="360" y="517" textAnchor="middle" fontSize="14" fill="#536b68">Effet Bohr · à PO₂ égale, la baisse du pH favorise la libération d’O₂.</text>
+      <text x="360" y="517" textAnchor="middle" fontSize="14" fill="#536b68">Déplacement à droite · pH ↓, PCO₂ ↑, température ↑ ou 2,3-DPG ↑</text>
     </g>}
   </Frame>;
 }
@@ -191,6 +213,7 @@ function Blood({ lung, ventilation, solved }: { lung: boolean; ventilation: bool
       {!ventilation && solved.alveole && <g className={styles.reveal}>
         <MovingParticle path="M337 376V290" color="#9a5147"/>
         <text x="266" y="289" textAnchor="middle" fill="#783e39" fontSize="14" fontWeight="700">45 → 40 mmHg</text>
+        <text x="360" y="532" textAnchor="middle" fill="#68483f" fontSize="13">O₂ fixé → H⁺ libéré → HCO₃⁻ reconverti en CO₂ → expiration</text>
       </g>}
     </> : <>
       <defs>
@@ -428,12 +451,14 @@ export function AcidBalances({ id, solved }: { id: keyof typeof balanceCases; so
           style={{ '--balance-start': `${angle}deg`, '--balance-end': `${angle / 3}deg` } as CSSProperties}
           transform={`rotate(${solved ? angle / 3 : angle} 360 264)`}>
           <path d="M126 264H594" stroke="#506d68" strokeWidth="4" strokeLinecap="round"/>
-          <rect x="145" y="201" width="150" height="62" rx="9" fill="#eec9bc" stroke="#a86960" strokeWidth="2"/>
-          <rect x="425" y="201" width="150" height="62" rx="9" fill="#c6ded8" stroke="#618c81" strokeWidth="2"/>
-          <Label x={220} y={226}>PaCO₂</Label>
-          <Label x={500} y={226}>HCO₃⁻</Label>
-          <text x="220" y="248" textAnchor="middle" fontSize="14">{item.carbon} mmHg</text>
-          <text x="500" y="248" textAnchor="middle" fontSize="14">{item.bicarbonate} mmol/L</text>
+          <path d="M145 192H295L280 263H160Z" fill="#fff5ef" stroke="#a86960" strokeWidth="2"/>
+          <path d="M151 219H289L280 263H160Z" fill="#eec9bc" stroke="#a86960" strokeWidth="1.4"/>
+          <path d="M425 192H575L560 263H440Z" fill="#f3faf6" stroke="#618c81" strokeWidth="2"/>
+          <path d="M431 219H569L560 263H440Z" fill="#c6ded8" stroke="#618c81" strokeWidth="1.4"/>
+          <Label x={220} y={235}>PaCO₂</Label>
+          <Label x={500} y={235}>HCO₃⁻</Label>
+          <text x="220" y="254" textAnchor="middle" fontSize="13">{item.carbon} mmHg</text>
+          <text x="500" y="254" textAnchor="middle" fontSize="13">{item.bicarbonate} mmol/L</text>
         </g>
         {solved && <g className={styles.reveal}>
           <text x="188" y="352" textAnchor="middle" fill="#854d44" fontSize="14" fontWeight="600">{item.primary}</text>
@@ -580,10 +605,12 @@ function MuscleCell({ membrane, solved }: { membrane: boolean; solved: Progress[
   </Frame>;
 }
 
-export function Detail({ mission, id, membrane, solved }: { mission: number; id: string; membrane: boolean; solved: Progress['solved'] }) {
+export function Detail({ mission, id, solved }: { mission: number; id: string; solved: Progress['solved'] }) {
   switch (mission) {
-    case 1: return <MuscleCell membrane={membrane} solved={solved}/>;
-    case 2: return <Digestive id={id} solved={solved}/>;
+    case 1: return id === 'glycolyse' || id === 'mct'
+      ? <AcidSources key={id} fixed={id === 'mct'} solved={Boolean(solved[id])}/>
+      : <MuscleCell membrane={false} solved={solved}/>;
+    case 2: return <BufferScene id={id} solved={solved}/>;
     case 3: return id === 'hamburger' ? <div className={styles.oxygenTransition}>
       <div className={styles.oxygenFrom} aria-hidden="true"><Blood lung={false} ventilation={false} solved={solved}/></div>
       <div className={styles.oxygenTo}><OxygenCurve solved={Boolean(solved.hamburger)}/></div>
