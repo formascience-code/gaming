@@ -67,18 +67,38 @@ function AcidOrigins({ solved }: { solved: boolean }) {
     <Label x={472} y={147}>Cellule musculaire</Label>
     <g transform="translate(276 -53) scale(.88)"><Mitochondrion/></g>
     <text x="445" y="264" textAnchor="middle" fill="#654c47" fontSize="14">Respiration cellulaire</text>
-    <ellipse cx="111" cy="207" rx="62" ry="46" fill="#f9f6ed" stroke="#9c977c" strokeWidth="2"/>
-    <ellipse cx="111" cy="207" rx="45" ry="32" fill="none" stroke="#c6b894" strokeWidth="1.5"/>
-    <path d="M85 214C83 203 96 193 109 196C116 197 118 203 114 211C109 221 90 223 85 214Z" fill="#cc9888" stroke="#a97260"/>
-    <path d="M120 210C116 196 126 186 140 184C142 196 136 208 120 210ZM120 210L135 190" fill="#aec0a0" stroke="#758f69" strokeWidth="1.4"/>
-    <Label x={111} y={152}>Alimentation</Label>
-    <Arrow path="M111 265Q111 309 180 340"/>
-    <Arrow path="M345 302Q306 320 240 341"/>
-    <Arrow path="M493 302Q506 325 525 343"/>
+    <g aria-label="Assiette de saumon, pommes de terre et brocoli">
+      <ellipse cx="122" cy="213" rx="77" ry="58" fill="#fdfbf6" stroke="#a9a08c" strokeWidth="1.8"/>
+      <ellipse cx="122" cy="213" rx="65" ry="47" fill="none" stroke="#d9d0bb" strokeWidth="1.3"/>
+      <path d="M64 214Q90 190 125 203L141 223Q121 243 85 247L68 231Z" fill="#d49b84" stroke="#9d6659" strokeWidth="1.5"/>
+      <path d="M64 212Q92 185 125 200L141 220Q119 235 85 243L68 228Z" fill="#eeb49b" stroke="#a97060" strokeWidth="1.5"/>
+      <path d="M74 219Q90 220 101 207M85 228Q105 224 114 210M100 230Q117 225 125 215" fill="none" stroke="#fff0df" strokeWidth="1.9" strokeLinecap="round"/>
+      <path d="M72 235L85 243Q117 236 141 220" fill="none" stroke="#9c796d" strokeWidth="2.4" strokeLinecap="round"/>
+      <g fill="#efd4a2" stroke="#b79561" strokeWidth="1.25">
+        <path d="M145 218Q151 212 161 218Q171 225 164 234Q157 242 148 236Q140 230 145 218Z"/>
+        <path d="M163 200Q172 196 179 202Q187 208 180 217Q171 223 163 215Q158 210 163 200Z"/>
+        <path d="M147 237Q155 233 163 239Q166 247 156 251Q147 252 145 246Z"/>
+      </g>
+      <path d="M146 202L153 179L160 180L151 204Z" fill="#aab995" stroke="#758963" strokeWidth="1.1"/>
+      <path d="M131 182Q126 175 134 171Q135 162 144 165Q150 157 158 164Q169 161 172 171Q181 176 174 183Q168 189 160 185Q150 192 143 185Q135 189 131 182Z"
+        fill="#9fb68c" stroke="#718963" strokeWidth="1.5"/>
+      <path d="M135 176Q141 171 145 177M148 170Q155 166 159 173M163 179Q169 173 173 178" fill="none" stroke="#d7e3c4" strokeWidth="1.5" strokeLinecap="round"/>
+    </g>
+    <Label x={122} y={143}>Alimentation</Label>
+    <defs>
+      <marker id="acid-origins-arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M2 2L10 6L2 10" fill="none" stroke="context-stroke" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/>
+      </marker>
+    </defs>
+    <g fill="none" strokeWidth="2.2" strokeLinecap="round">
+      <path d="M122 280C122 314 193 305 193 329M345 303C345 330 193 307 193 329" stroke="#5a8273"/>
+      <path d="M193 329V349" stroke="#5a8273" markerEnd="url(#acid-origins-arrow)"/>
+      <path d="M501 302C501 323 535 325 535 349" stroke="#597d96" markerEnd="url(#acid-origins-arrow)"/>
+    </g>
     <Label x={193} y={374}>Acides fixes</Label>
     <Label x={535} y={374}>CO₂ · composante volatile</Label>
     {solved && <g className={styles.reveal}>
-      <Arrow path="M193 390V435"/><Arrow path="M535 390V435"/>
+      <path d="M193 393V435" fill="none" stroke="#5a8273" strokeWidth="2.2" strokeLinecap="round" markerEnd="url(#acid-origins-arrow)"/><path d="M535 393V435" fill="none" stroke="#597d96" strokeWidth="2.2" strokeLinecap="round" markerEnd="url(#acid-origins-arrow)"/>
       <Label x={193} y={465}>Reins → urine</Label>
       <Label x={535} y={465}>Poumons → air expiré</Label>
       <MovingParticle path="M193 392V432" color="#4f8170"/>
