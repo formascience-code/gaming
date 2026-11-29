@@ -210,13 +210,26 @@ function BufferScene({ id, solved }: { id: string; solved: Progress['solved'] })
   return <Frame label={timing ? 'Temporalité de la régulation du pH' : 'Systèmes tampons, compartiments et proportions'}>
     <Label x={360} y={timing ? 71 : 49}>{timing ? 'Après une perturbation du pH' : 'Les tampons dans l’organisme'}</Label>
     {timing ? <>
-      <path d="M108 260H605" fill="none" stroke="#536b68" strokeWidth="2" markerEnd="url(#acid-arrow)"/>
+      <path d="M108 260H624" fill="none" stroke="#536b68" strokeWidth="2" markerEnd="url(#acid-arrow)"/>
       {[145, 360, 570].map((x, index) => <g key={x}>
         <circle cx={x} cy="260" r="22" fill={bufferColors[index]} stroke="#77978b"/>
         <Label x={x} y={266}>{index + 1}</Label>
       </g>)}
-      <text x="603" y="286" textAnchor="end" fontSize="13">Temps</text>
+      <text x="642" y="265" fontSize="13" fill="#425b58">Temps</text>
       {solved.polarite && <g className={styles.reveal}>
+        <g transform="translate(145 181)" strokeLinejoin="round">
+          <path d="M0-40C-6-27-25-8-25 9a25 25 0 0 0 50 0C25-8 6-27 0-40Z" fill="#c77871" stroke="#8b4948" strokeWidth="2"/>
+          <path d="M-14 4Q-18 11-13 18" fill="none" stroke="#f6d6cb" strokeWidth="2.5" strokeLinecap="round"/>
+        </g>
+        <g transform="translate(360 178)" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M-10-16Q-17-26-26-15C-37-3-46 16-42 28C-39 37-22 31-12 26Q-7 23-7 13V-8ZM10-16Q17-26 26-15C37-3 46 16 42 28C39 37 22 31 12 26Q7 23 7 13V-8Z" fill="#e2a39b" stroke="#945754" strokeWidth="2"/>
+          <path d="M0-36V-9M0-9-24 10M0-9 24 10M-17 4-30 2M17 4 30 2" fill="none" stroke="#6e504b" strokeWidth="2"/>
+        </g>
+        <g transform="translate(570 180)" strokeLinejoin="round">
+          <path d="M-25-26C-43-28-49-9-46 7C-44 21-32 31-22 25C-15 21-15 14-20 8C-23 4-23 0-19-4C-10-13-15-24-25-26Z" fill="#c98680" stroke="#8b514e" strokeWidth="2"/>
+          <path d="M-25-26C-43-28-49-9-46 7C-44 21-32 31-22 25C-15 21-15 14-20 8C-23 4-23 0-19-4C-10-13-15-24-25-26Z" transform="scale(-1 1)" fill="#c98680" stroke="#8b514e" strokeWidth="2"/>
+          <path d="M-22 5Q-13 13-13 33M22 5Q13 13 13 33" fill="none" stroke="#a77d5e" strokeWidth="2.4" strokeLinecap="round"/>
+        </g>
         <Label x={145} y={325}>Tampons</Label><Label x={360} y={325}>Ventilation</Label><Label x={570} y={325}>Reins</Label>
         <text x="145" y="350" textAnchor="middle" fontSize="14">Immédiate</text>
         <text x="360" y="350" textAnchor="middle" fontSize="14">Relais rapide</text>
