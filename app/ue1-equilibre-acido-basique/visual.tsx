@@ -10,14 +10,18 @@ const locations = [
   { x: 969, y: 524, label: 'Vaisseaux du bras' },
 ];
 
-export function siteLabel(mission: number) {
-  return locations[mission - 1].label;
+function anatomyLocation(mission: number, id?: string) {
+  return locations[id === 'mct' ? 3 : mission - 1];
+}
+
+export function siteLabel(mission: number, id?: string) {
+  return anatomyLocation(mission, id).label;
 }
 
 export const anatomyZoomMs = 1400;
 
-export function Anatomy({ mission, zooming, onEnter }: { mission: number; zooming: boolean; onEnter: () => void }) {
-  const point = locations[mission - 1];
+export function Anatomy({ mission, id, zooming, onEnter }: { mission: number; id?: string; zooming: boolean; onEnter: () => void }) {
+  const point = anatomyLocation(mission, id);
   const scale = mission === 2 ? 2.2 : 3.3;
   return <svg className={styles.canvas} viewBox="0 0 1103 1426" role="group" aria-label="Planche anatomique, vue de face">
     <g className={zooming ? styles.cameraZoom : undefined} style={{
@@ -114,30 +118,50 @@ function AcidOrigins({ solved }: { solved: boolean }) {
   </Frame>;
 }
 
-function AcidSources({ fixed, solved }: { fixed: boolean; solved: boolean }) {
-  return <Frame label="Origine et élimination des acides">
-    <Label x={360} y={69}>D’où vient la charge acide ?</Label>
-    <rect x="56" y="108" width="250" height="76" rx="16" fill="#ede3cb" stroke="#ad9467"/>
-    <rect x="414" y="108" width="250" height="76" rx="16" fill="#eac9c1" stroke="#b58175"/>
-    <Label x={181} y={142}>Alimentation</Label>
-    <Label x={539} y={142}>Métabolisme</Label>
-    <text x="181" y="164" textAnchor="middle" fontSize="13">Apports et précurseurs alimentaires</text>
-    <text x="539" y="164" textAnchor="middle" fontSize="13">Ex. activité musculaire, catabolisme</text>
-    <Arrow path="M180 195V251"/>
-    <Arrow path="M539 195V251"/>
-    <Arrow path="M494 195L231 255"/>
-    <rect x="56" y="270" width="250" height="81" rx="16" fill={fixed ? '#d8e8dc' : '#edf2e9'} stroke="#779a87"/>
-    <rect x="414" y="270" width="250" height="81" rx="16" fill="#dae6ef" stroke="#7495ad"/>
-    <Label x={181} y={304}>Acides fixes</Label>
-    <Label x={539} y={304}>CO₂ · composante volatile</Label>
-    <text x="181" y="328" textAnchor="middle" fontSize="13">Ex. charge acide liée au sulfate</text>
-    <text x="539" y="328" textAnchor="middle" fontSize="13">CO₂ + H₂O ⇌ H⁺ + HCO₃⁻</text>
+function RenalAcidExcretion({ solved }: { solved: boolean }) {
+  const urinePath = 'M345 259 Q391 254 394 286 C394 338 415 356 402 408 Q396 430 378 440';
+  return <Frame label={solved ? 'Coupe du rein et trajet urinaire. Les ions ammonium et dihydrogénophosphate sont excrétés dans l’urine.' : 'Coupe du rein et voies urinaires'}>
+    <Label x={360} y={59}>Où est éliminée la charge acide fixe ?</Label>
+    <text x="360" y="87" textAnchor="middle" fontSize="14" fill="#654c47">Après le catabolisme des acides aminés soufrés</text>
+
+    <path d="M363 218 C390 216 407 187 435 188H477" fill="none" stroke="#a65154" strokeWidth="14" strokeLinecap="round"/>
+    <path d="M366 241 C402 240 412 219 444 219H477" fill="none" stroke="#67758f" strokeWidth="12" strokeLinecap="round"/>
+    <text x="487" y="168" fontSize="14" fill="#654c47">Vaisseaux rénaux</text>
+
+    <path d="M296 115C342 101 391 125 400 166C408 203 364 212 365 243C365 269 401 291 392 326C382 369 328 392 279 371C227 348 208 291 217 232C224 174 252 129 296 115Z"
+      fill="#d78e83" stroke="#8e4b4b" strokeWidth="2.6"/>
+    <path d="M300 133C342 121 373 139 381 165C391 196 347 210 347 243C347 275 380 296 372 323C360 353 324 370 285 353C244 335 227 286 235 237C242 187 267 145 300 133Z"
+      fill="#f4c9b9" stroke="#ad655e" strokeWidth="1.5"/>
+    <g fill="#b76b66" stroke="#995754" strokeWidth="1.2" strokeLinejoin="round">
+      <path d="M292 151Q316 136 344 145L339 208Z"/>
+      <path d="M252 197Q262 169 284 156L321 221Z"/>
+      <path d="M238 238Q240 222 247 205L314 243Z"/>
+      <path d="M238 251Q235 273 246 294L319 266Z"/>
+      <path d="M250 304Q263 326 282 338L330 285Z"/>
+      <path d="M292 344Q320 356 345 341L345 292Z"/>
+    </g>
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d={urinePath} stroke="#a37655" strokeWidth="16"/>
+      <path d={urinePath} stroke="#f4d8a9" strokeWidth="12"/>
+      <path d="M340 212Q361 229 354 253M319 242Q343 231 355 252M322 269Q343 270 355 253M346 291Q351 279 363 256"
+        stroke="#a37655" strokeWidth="13"/>
+      <path d="M340 212Q361 229 354 253M319 242Q343 231 355 252M322 269Q343 270 355 253M346 291Q351 279 363 256"
+        stroke="#f4d8a9" strokeWidth="9"/>
+    </g>
+    <path d="M323 421Q351 430 376 423C405 417 417 433 410 454C403 475 379 482 371 487V501H357V487C346 483 322 476 313 462C301 443 306 423 323 421Z"
+      fill="#efd0bc" stroke="#a37655" strokeWidth="2.2"/>
+    <path d="M323 454Q355 444 399 453Q392 469 364 477Q337 470 323 454Z" fill="#e8bf7e"/>
+
+    <Label x={154} y={230}>Rein</Label>
+    <path d="M181 224 224 205M417 335H443M418 453H443" fill="none" stroke="#8d7262" strokeWidth="1.5"/>
+    <text x="452" y="340" fontSize="15" fill="#654c47">Uretère</text>
+    <text x="452" y="458" fontSize="15" fill="#654c47">Vessie</text>
     {solved && <g className={styles.reveal}>
-      <Arrow path="M181 361V416"/><Arrow path="M539 361V416"/>
-      <Label x={181} y={447}>Reins → urine</Label>
-      <Label x={539} y={447}>Poumons → air expiré</Label>
-      <MovingParticle path="M181 365V412" color="#4f8170"/>
-      <MovingParticle path="M539 365V412" color="#537e9a"/>
+      <path d={urinePath} fill="none" stroke="#73532e" strokeWidth="1.8" markerEnd="url(#acid-arrow)"/>
+      <MovingParticle path={urinePath} color="#73532e"/>
+      <rect x="471" y="371" width="211" height="58" rx="12" fill="#fae8c4" stroke="#b18a55"/>
+      <Label x={576} y={394}>Urine</Label>
+      <text x="576" y="415" textAnchor="middle" fontSize="14" fill="#654c47">NH₄⁺ et H₂PO₄⁻ excrétés</text>
     </g>}
   </Frame>;
 }
@@ -669,7 +693,7 @@ function MuscleCell({ membrane, solved }: { membrane: boolean; solved: Progress[
 export function Detail({ mission, id, solved }: { mission: number; id: string; solved: Progress['solved'] }) {
   switch (mission) {
     case 1: return id === 'glycolyse' ? <AcidOrigins solved={Boolean(solved.glycolyse)}/>
-      : id === 'mct' ? <AcidSources fixed solved={Boolean(solved.mct)}/>
+      : id === 'mct' ? <RenalAcidExcretion solved={Boolean(solved.mct)}/>
       : <MuscleCell membrane={false} solved={solved}/>;
     case 2: return <BufferScene id={id} solved={solved}/>;
     case 3: return id === 'hamburger' ? <div className={styles.oxygenTransition}>

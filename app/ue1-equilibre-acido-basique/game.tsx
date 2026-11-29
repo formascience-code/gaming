@@ -53,11 +53,12 @@ export default function AcidGame() {
   const mission = quiz?.mission ?? debrief ?? next?.mission ?? acidMissions.length;
   const credits = Object.keys(progress.solved).length;
   const displayedCredits = credits - (flight ? 1 : 0);
-  const location = siteLabel(mission);
+  const location = siteLabel(mission, current?.id);
   const balance = current?.id === 'trouble' || current?.id === 'compensation' || current?.id === 'isobares' ? current.id : null;
   const graph = mission === 5 && focused && !balance;
   const sceneTitle = !focused ? locating || zooming ? location : 'Vue d’ensemble' : graph ? 'Diagramme de Davenport'
-    : balance ? 'Balances acido-basiques' : mission === 1 ? 'Origine des acides' : location;
+    : balance ? 'Balances acido-basiques' : current?.id === 'mct' ? 'Du rein à l’urine'
+    : mission === 1 ? 'Origine des acides' : location;
   const following = quiz ? acidQuestions[acidQuestions.indexOf(quiz) + 1] : undefined;
   const group = acidQuestions.filter(question => question.mission === mission);
   const earned = group.filter(question => progress.solved[question.id]).length;
@@ -199,7 +200,7 @@ export default function AcidGame() {
               if (index === 0 && next?.id === 'point' && !quiz && !debrief) open(next, true);
             }}/> : focused && balance ? <AcidBalances key={balance} id={balance} solved={Boolean(progress.solved[balance])}/> : focused && mission < 5
               ? <Detail mission={mission} id={current?.mission === mission ? current.id : acidQuestions.find(question => question.mission === mission)!.id} solved={progress.solved}/>
-              : <Anatomy mission={mission} zooming={zooming} onEnter={explore}/>}
+              : <Anatomy mission={mission} id={current?.id} zooming={zooming} onEnter={explore}/>}
           </div>
         </section>
       </div>
@@ -222,7 +223,10 @@ export default function AcidGame() {
             setQuiz(null);
             if (debrief) setFocused(false);
           }
-          else open(following);
+          else if (following.id === 'mct') {
+            setQuiz(null);
+            travel(() => open(following));
+          } else open(following);
         }}/>}
       {showDebrief && <section className="mission-debrief quiz-panel" aria-labelledby="acid-debrief-title">
         <div className="debrief-award"><Stethoscope size={34}/></div>
