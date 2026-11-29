@@ -51,6 +51,42 @@ function Label({ x, y, children }: { x: number; y: number; children: ReactNode }
   return <text x={x} y={y} textAnchor="middle" className={styles.label}>{children}</text>;
 }
 
+function Mitochondrion() {
+  return <>
+      <path d="M103 298 C96 275 119 254 153 254 C183 254 193 263 215 261 C247 258 274 270 277 296 C281 321 258 340 224 340 C197 340 184 332 158 334 C128 338 110 325 103 298Z" fill="#edaf98" stroke="#9d5651" strokeWidth="3"/>
+      <path d="M113 297 C106 279 129 262 152 263 C173 263 183 269 203 270 C231 269 259 271 267 292 C273 311 253 330 225 331 C203 332 187 322 160 326 C136 330 119 316 113 297Z" fill="#f8dcc6" stroke="#ac6358" strokeWidth="2.5"/>
+      <path d="M139 266 C139 275 150 277 150 287 S139 299 136 317 M163 265 C160 277 171 280 173 287 S172 302 165 325 M191 270 C186 281 198 284 198 292 S188 311 193 327 M217 271 C213 284 226 286 226 295 S216 310 220 330 M244 275 C237 284 244 289 249 295 S252 312 243 326" fill="none" stroke="#ac6358" strokeWidth="3.6" strokeLinecap="round"/>
+  </>;
+}
+
+function AcidOrigins({ solved }: { solved: boolean }) {
+  return <Frame label="D’où viennent les acides ? Alimentation, cellule musculaire et voies d’élimination">
+    <Label x={360} y={62}>D’où vient la charge acide ?</Label>
+    <path d="M302 117C365 95 563 99 625 120C664 134 680 170 675 220C670 263 642 288 585 293H340C277 291 257 248 260 199C261 161 272 129 302 117Z"
+      fill="#f6f8f1" stroke="#94a28c" strokeWidth="2.3"/>
+    <Label x={472} y={147}>Cellule musculaire</Label>
+    <g transform="translate(276 -53) scale(.88)"><Mitochondrion/></g>
+    <text x="445" y="264" textAnchor="middle" fill="#654c47" fontSize="14">Respiration cellulaire</text>
+    <ellipse cx="111" cy="207" rx="62" ry="46" fill="#f9f6ed" stroke="#9c977c" strokeWidth="2"/>
+    <ellipse cx="111" cy="207" rx="45" ry="32" fill="none" stroke="#c6b894" strokeWidth="1.5"/>
+    <path d="M85 214C83 203 96 193 109 196C116 197 118 203 114 211C109 221 90 223 85 214Z" fill="#cc9888" stroke="#a97260"/>
+    <path d="M120 210C116 196 126 186 140 184C142 196 136 208 120 210ZM120 210L135 190" fill="#aec0a0" stroke="#758f69" strokeWidth="1.4"/>
+    <Label x={111} y={152}>Alimentation</Label>
+    <Arrow path="M111 265Q111 309 180 340"/>
+    <Arrow path="M345 302Q306 320 240 341"/>
+    <Arrow path="M493 302Q506 325 525 343"/>
+    <Label x={193} y={374}>Acides fixes</Label>
+    <Label x={535} y={374}>CO₂ · composante volatile</Label>
+    {solved && <g className={styles.reveal}>
+      <Arrow path="M193 390V435"/><Arrow path="M535 390V435"/>
+      <Label x={193} y={465}>Reins → urine</Label>
+      <Label x={535} y={465}>Poumons → air expiré</Label>
+      <MovingParticle path="M193 392V432" color="#4f8170"/>
+      <MovingParticle path="M535 392V432" color="#537e9a"/>
+    </g>}
+  </Frame>;
+}
+
 function AcidSources({ fixed, solved }: { fixed: boolean; solved: boolean }) {
   return <Frame label="Origine et élimination des acides">
     <Label x={360} y={69}>D’où vient la charge acide ?</Label>
@@ -572,9 +608,7 @@ function MuscleCell({ membrane, solved }: { membrane: boolean; solved: Progress[
       <rect x="45" y="193" width="298" height="196" rx="18" fill="#fcf6eb" stroke="#dbc3a5"/>
       <Label x={194} y={222}>Respiration cellulaire</Label>
       <g transform="translate(22 22) scale(.89)">
-      <path d="M103 298 C96 275 119 254 153 254 C183 254 193 263 215 261 C247 258 274 270 277 296 C281 321 258 340 224 340 C197 340 184 332 158 334 C128 338 110 325 103 298Z" fill="#edaf98" stroke="#9d5651" strokeWidth="3"/>
-      <path d="M113 297 C106 279 129 262 152 263 C173 263 183 269 203 270 C231 269 259 271 267 292 C273 311 253 330 225 331 C203 332 187 322 160 326 C136 330 119 316 113 297Z" fill="#f8dcc6" stroke="#ac6358" strokeWidth="2.5"/>
-      <path d="M139 266 C139 275 150 277 150 287 S139 299 136 317 M163 265 C160 277 171 280 173 287 S172 302 165 325 M191 270 C186 281 198 284 198 292 S188 311 193 327 M217 271 C213 284 226 286 226 295 S216 310 220 330 M244 275 C237 284 244 289 249 295 S252 312 243 326" fill="none" stroke="#ac6358" strokeWidth="3.6" strokeLinecap="round"/>
+        <Mitochondrion/>
       </g>
       <path d="M194 328V348" stroke="#59736c" strokeWidth="1.7" markerEnd="url(#cell-arrow)"/>
       {solved.co2 && <g className={styles.reveal}><Label x={194} y={365}>CO₂ + H₂O ⇌ H⁺ + HCO₃⁻</Label></g>}
@@ -607,8 +641,8 @@ function MuscleCell({ membrane, solved }: { membrane: boolean; solved: Progress[
 
 export function Detail({ mission, id, solved }: { mission: number; id: string; solved: Progress['solved'] }) {
   switch (mission) {
-    case 1: return id === 'glycolyse' || id === 'mct'
-      ? <AcidSources key={id} fixed={id === 'mct'} solved={Boolean(solved[id])}/>
+    case 1: return id === 'glycolyse' ? <AcidOrigins solved={Boolean(solved.glycolyse)}/>
+      : id === 'mct' ? <AcidSources fixed solved={Boolean(solved.mct)}/>
       : <MuscleCell membrane={false} solved={solved}/>;
     case 2: return <BufferScene id={id} solved={solved}/>;
     case 3: return id === 'hamburger' ? <div className={styles.oxygenTransition}>
