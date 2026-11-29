@@ -195,7 +195,7 @@ export default function AcidGame() {
             </div>
           </div>
           <div className={styles.drawing} key={`${mission}-${focused}`}>
-            {graph ? <Davenport selected={point} respiratory={false} onSelect={index => {
+            {graph ? <Davenport selected={point} respiratory={false} isobar={current?.id === 'davenport-isobare'} revealIsobar={Boolean(progress.solved['davenport-isobare'])} onSelect={index => {
               setPoint(index);
               if (index === 0 && next?.id === 'point' && !quiz && !debrief) open(next, true);
             }}/> : focused && balance ? <AcidBalances key={balance} id={balance} solved={Boolean(progress.solved[balance])}/> : focused && mission < 5

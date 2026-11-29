@@ -609,12 +609,17 @@ const choices = [
   { ph: 7.48, bicarbonate: 16 },
 ];
 
-export function Davenport({ selected, onSelect, respiratory }: { selected: number | null; onSelect: (index: number) => void; respiratory: boolean }) {
+export function Davenport({ selected, onSelect, respiratory, isobar, revealIsobar }: { selected: number | null; onSelect: (index: number) => void; respiratory: boolean; isobar?: boolean; revealIsobar?: boolean }) {
   const points = respiratory ? [
     { ph: 7.29, bicarbonate: 18.6 },
     { ph: 7.35, bicarbonate: 32 },
     { ph: 7.20, bicarbonate: 22.7 },
-  ] : choices;
+  ] : isobar ? [] : choices;
+  const targetBicarbonate = .03 * 40 * 10 ** (7.3 - 6.1);
+  const isobarPath = Array.from({ length: 11 }, (_, index) => {
+    const ph = 7.4 - index / 100;
+    return `${index === 0 ? 'M' : 'L'}${px(ph)} ${py(.03 * 40 * 10 ** (ph - 6.1))}`;
+  }).join(' ');
   return <div className={styles.graph}>
     <svg viewBox="0 0 710 530" role="img" aria-label="Diagramme de Davenport, pH en abscisse et bicarbonate en ordonnée">
       <defs><clipPath id="acid-plot"><rect x="110" y="95" width="500" height="360"/></clipPath></defs>
@@ -632,6 +637,13 @@ export function Davenport({ selected, onSelect, respiratory }: { selected: numbe
       <path d="M110 95V455H610" stroke="#415755" strokeWidth="2" fill="none"/>
       <Label x={185} y={70}>[HCO₃⁻] (mmol/L)</Label><Label x={520} y={70}>PaCO₂ (mmHg)</Label><Label x={365} y={516}>pH</Label>
       <circle cx={px(7.4)} cy={py(24)} r="6" fill="#3d2248"/><Label x={px(7.4) + 32} y={py(24) - 11}>Réf.</Label>
+      {isobar && revealIsobar && <g className={styles.reveal}>
+        <path d={`M110 ${py(targetBicarbonate)}H${px(7.3)}V455`} fill="none" stroke="#775585" strokeDasharray="5 4"/>
+        <path d={isobarPath} fill="none" stroke="#4e3260" strokeWidth="5" strokeLinecap="round"/>
+        <MovingParticle path={isobarPath} color="#4e3260"/>
+        <circle cx={px(7.3)} cy={py(targetBicarbonate)} r="5" fill="#4e3260"/>
+        <Label x={px(7.3) + 43} y={py(targetBicarbonate) + 24}>≈ 19</Label>
+      </g>}
       {respiratory && <g>
         <circle cx={px(7.26)} cy={py(26)} r="13" fill="#eaddee" stroke="#775585" strokeWidth="2"/>
         <Label x={px(7.26)} y={py(26) + 6}>T</Label>
@@ -641,7 +653,7 @@ export function Davenport({ selected, onSelect, respiratory }: { selected: numbe
         <Label x={px(ph)} y={py(bicarbonate) + 6}>{'ABC'[index]}</Label>
       </g>)}
     </svg>
-    {respiratory ? <div className={styles.graphActions}><strong>T · pH 7,26 · HCO₃⁻ 26 mmol/L · PaCO₂ 60 mmHg</strong></div> : <div className={styles.graphActions} aria-label="Placer le point">
+    {isobar ? null : respiratory ? <div className={styles.graphActions}><strong>T · pH 7,26 · HCO₃⁻ 26 mmol/L · PaCO₂ 60 mmHg</strong></div> : <div className={styles.graphActions} aria-label="Placer le point">
       <strong>Bilan · pH 7,32 · HCO₃⁻ 16 mmol/L · PaCO₂ 32 mmHg</strong>
       {choices.map(({ ph, bicarbonate }, index) => <button key={index} type="button" className="control"
         aria-pressed={selected === index} aria-label={`Point ${'ABC'[index]} : pH ${ph.toFixed(2).replace('.', ',')}, ${bicarbonate} millimoles par litre`}

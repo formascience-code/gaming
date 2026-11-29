@@ -108,6 +108,13 @@ export const acidQuestions = [
   check('point', 5, 'Avec un pH de 7,32 et des bicarbonates à 16 mmol/L, le point se situe en bas et à gauche du point de référence (7,40 ; 24 mmol/L).', vf, [0],
     'Le pH et les bicarbonates sont tous deux inférieurs aux valeurs de référence.', ['Lis les axes horizontal et vertical.', 'Compare 7,32 à 7,40 et 16 à 24.'],
     ['Il faut lire la concentration en bicarbonate sur l’axe vertical.', true, 'Le pH se lit sur l’axe horizontal.']),
+  check('davenport-isobare', 5, 'Sur le diagramme, pars du point de référence et suis l’isobare de PaCO₂ à 40 mmHg jusqu’à pH 7,30. Quel changement du bicarbonate plasmatique lis-tu ?', [
+    'Il diminue, d’environ 24 à 19 mmol/L',
+    'Il reste à 24 mmol/L',
+    'Il augmente, d’environ 24 à 30 mmol/L',
+    'Il diminue, d’environ 24 à 12 mmol/L',
+  ], [0], 'Sur une même isobare, la PaCO₂ est constante. À pH 7,30, l’isobare de 40 mmHg donne environ 19 mmol/L de bicarbonate. La baisse du bicarbonate à PaCO₂ inchangée correspond à une acidification d’origine métabolique.', ['Repère la courbe marquée 40.', 'À pH 7,30, monte jusqu’à cette courbe puis lis l’ordonnée.'],
+    ['Sur l’isobare de 40 mmHg, le bicarbonate augmente lorsque le pH diminue.', false, 'À PaCO₂ constante, le pH baisse lorsque le bicarbonate baisse.']),
   check('trouble', 5, 'Après une diarrhée importante, le bilan donne pH 7,32, HCO₃⁻ 16 mmol/L et PaCO₂ 32 mmHg. Quel couple associe le trouble primaire et l’évolution de la PaCO₂ ?', [
     'Acidose métabolique avec baisse compensatrice de PaCO₂', 'Acidose métabolique avec hausse compensatrice de PaCO₂', 'Acidose respiratoire avec baisse compensatrice de HCO₃⁻', 'Alcalose respiratoire avec hausse compensatrice de HCO₃⁻', 'Alcalose métabolique avec baisse compensatrice de PaCO₂',
   ], [0], 'La perte digestive de bicarbonate explique le trouble primaire. La ventilation accrue abaisse la PaCO₂, ce qui atténue la baisse du pH.', ['Identifie la variable dont le changement abaisse le pH.', 'Une baisse de PaCO₂ contribue à augmenter le pH.'],
