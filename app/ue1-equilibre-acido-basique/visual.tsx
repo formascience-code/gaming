@@ -119,60 +119,42 @@ function AcidOrigins({ solved }: { solved: boolean }) {
 }
 
 function RenalAcidExcretion({ solved }: { solved: boolean }) {
-  const urinePath = 'M324 225Q351 225 367 252L389 263Q418 272 417 303C417 343 431 383 438 414';
-  const calyces = 'M349 156Q373 175 374 213L389 252M308 185Q324 207 374 213M318 224Q352 224 367 252L389 263M317 277Q350 273 367 252M325 326Q348 325 364 296L388 267M365 365Q378 340 364 296';
-  return <Frame label={solved ? 'Coupe du rein. L’urine recueillie dans les calices rejoint le bassinet puis l’uretère. Elle contient notamment des ions ammonium et dihydrogénophosphate.' : 'Coupe frontale schématique du rein et départ de l’uretère'}>
-    <Label x={360} y={53}>Où est éliminée la charge acide fixe ?</Label>
-    <text x="360" y="81" textAnchor="middle" fontSize="14" fill="#654c47">Après le catabolisme des acides aminés soufrés</text>
-
-    <path d="M342 113C395 109 439 137 446 177C452 211 421 224 415 246C407 276 447 294 443 337C439 386 398 419 346 420C276 420 226 368 214 304C201 235 225 169 270 135C291 119 318 112 342 113Z"
-      fill="#d58f85" stroke="#8e4b4b" strokeWidth="2.5"/>
-    <path d="M391 172Q436 179 415 231Q397 253 420 291Q437 330 397 365L368 375Q350 358 341 337Q318 318 323 288Q300 261 314 235Q303 203 326 181Q352 150 391 172Z"
-      fill="#f2d8bf" stroke="#bb8b75" strokeWidth="1.25"/>
-    <path d="M409 239Q436 204 472 199H506" fill="none" stroke="#a45355" strokeWidth="10" strokeLinecap="round"/>
-    <path d="M412 248Q459 226 488 228H506" fill="none" stroke="#65738c" strokeWidth="12" strokeLinecap="round"/>
-
-    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d={calyces} stroke="#a37655" strokeWidth="18"/>
-      <path d={calyces} stroke="#f5dfb6" strokeWidth="14"/>
-    </g>
-    <path d="M375 229C385 242 397 245 413 254C431 265 424 286 424 302C423 341 437 382 444 418L432 421C425 385 412 344 411 304C410 286 399 280 384 276L370 273Q377 250 375 229Z"
-      fill="#f5dfb6" stroke="#a37655" strokeWidth="1.7"/>
-    <path d="M376 245Q388 252 399 258M376 264Q390 265 402 272" fill="none" stroke="#f5dfb6" strokeWidth="13" strokeLinecap="round"/>
-
-    <g fill="#ab605f" stroke="#8e4b4b" strokeWidth="1.2" strokeLinejoin="round">
-      <path d="M310 131Q343 121 373 133Q363 147 352 159Q350 162 347 159Z"/>
-      <path d="M262 161Q279 144 299 137L310 185Q311 190 306 188Z"/>
-      <path d="M234 214Q242 189 255 174L320 224Q323 228 318 228Z"/>
-      <path d="M226 234Q222 261 228 286L318 281Q324 280 319 276Z"/>
-      <path d="M232 301Q238 329 254 349L326 329Q330 327 325 324Z"/>
-      <path d="M264 363Q290 391 324 400L367 368Q371 364 365 362Z"/>
-    </g>
-    <g fill="none" stroke="#e6a59b" strokeWidth="1.1" strokeLinecap="round">
-      <path d="M241 206L291 218M248 192L292 214M234 252L290 273M233 270L284 275M242 310L293 324M248 326L283 327M285 370L340 365M297 382L338 369M276 159L296 177M334 133L349 151"/>
-    </g>
-
-    <g fill="none" stroke="#8d7262" strokeWidth="1.3" strokeLinecap="round">
-      <path d="M188 149H244L278 139M188 218H218L254 204M476 260H453L402 266M476 319H453L365 312M474 366H451L429 366"/>
-    </g>
-    <g fontSize="14" fill="#563f39">
-      <g textAnchor="end">
-        <text x="182" y="154">Cortex rénal</text>
-        <text x="182" y="223">Pyramide rénale</text>
-        
+  const urinePath = 'M224 274Q201 283 172 311Q144 341 143 379L147 454';
+  return <Frame label={solved ? 'Coupe du rein et élimination urinaire des acides fixes. Les protons sécrétés dans le tubule sont tamponnés par l’ammoniac et le phosphate.' : 'Coupe frontale du rein'}>
+    <Label x={360} y={52}>Comment le rein élimine-t-il les acides fixes ?</Label>
+    <g strokeLinejoin="round">
+      <path d="M217 90C299 69 371 108 402 179C422 225 433 284 425 347C418 408 378 451 327 473C281 493 241 464 211 439C180 413 161 376 171 342C176 321 195 309 195 285C193 259 162 253 144 233C121 209 122 174 131 140C141 108 174 93 217 90Z"
+        fill="#f6d9cc" stroke="#854b49" strokeWidth="2.8"/>
+      <path d="M123 245Q165 242 191 209L213 224Q201 237 211 246Q239 253 267 234L305 214Q294 243 265 251Q252 255 275 261L317 274Q297 282 258 273L200 265Q181 258 159 268H123Z"
+        fill="#cf827a" stroke="#995958" strokeWidth="1.3"/>
+      <path d="M130 268H174Q193 269 202 288Q226 302 247 287L271 280Q269 292 250 300Q268 306 287 304L330 300Q325 315 287 318Q236 324 203 306L166 291H130Z"
+        fill="#8ca3bc" stroke="#596f8a" strokeWidth="1.3"/>
+      <ellipse cx="123" cy="256.5" rx="6" ry="11.5" fill="#ecc0b7" stroke="#995958" strokeWidth="1.3"/>
+      <ellipse cx="130" cy="279.5" rx="6" ry="11.5" fill="#b5c4d6" stroke="#596f8a" strokeWidth="1.3"/>
+      <path d="M200 190Q216 204 232 193Q217 224 228 226Q243 228 255 209L273 225Q243 237 231 257Q222 273 234 271L269 256L279 280Q246 278 233 292Q221 304 245 317L279 327L269 350Q237 324 224 325Q212 330 227 355L245 370L233 386Q221 358 211 375L209 386L193 380Q204 364 188 342Q163 325 154 364Q147 394 152 456L140 460L135 376Q131 336 157 309Q171 295 186 283Q199 270 200 249Q204 220 200 190Z"
+        fill="#f2dfb9" stroke="#967355" strokeWidth="1.7"/>
+      <g fill="#ce8b86" stroke="#945653" strokeWidth="1.5">
+        <path d="M166 153Q198 103 240 152Q229 204 209 209Q187 212 166 153Z"/>
+        <path d="M276 155Q302 153 337 202Q342 216 323 224Q273 248 254 229Q246 217 276 155Z"/>
+        <path d="M345 224Q369 246 355 285Q304 297 274 278Q250 266 288 246Z"/>
+        <path d="M356 301Q378 342 342 376Q330 388 295 352Q267 324 282 312Q303 298 356 301Z"/>
+        <path d="M243 366Q257 358 285 389L310 417Q282 447 242 431Z"/>
+        <path d="M205 367Q223 364 225 399Q226 426 220 432Q210 429 196 398Q187 377 205 367Z"/>
       </g>
-      <text x="520" y="205">Artère rénale</text>
-      <text x="520" y="233">Veine rénale</text>
-      <text x="483" y="265">Bassinet</text>
-      <text x="483" y="324">Calices rénaux</text>
-      <text x="482" y="371">Uretère</text>
-      <text x="440" y="446" textAnchor="middle">Vers la vessie</text>
+      <path d="M179 150L204 199M193 133L207 200M214 134L211 200M230 147L216 197M278 168L258 222M293 167L262 224M309 179L266 226M325 194L270 227M345 236L278 264M354 249L279 267M355 265L280 270M350 278L285 274M347 311L286 317M357 328L286 321M357 346L291 324M348 361L296 330M248 375L254 428M252 375L267 430M256 376L282 423M262 382L295 414M201 380L213 415M207 375L218 420" fill="none" stroke="#f1bdb1" strokeWidth="1.1" strokeLinecap="round"/>
     </g>
     {solved && <g className={styles.reveal}>
+      <rect x="447" y="136" width="251" height="238" rx="18" fill="#fff9ed" stroke="#b89a75"/>
+      <Label x={572} y={168}>Dans le tubule rénal</Label>
+      <text x="572" y="197" textAnchor="middle" fontSize="14" fill="#654c47">Les H⁺ sécrétés sont tamponnés</text>
+      <text x="572" y="231" textAnchor="middle" fontSize="17" fill="#563f39">NH₃ + H⁺ → NH₄⁺</text>
+      <text x="572" y="259" textAnchor="middle" fontSize="17" fill="#563f39">HPO₄²⁻ + H⁺ → H₂PO₄⁻</text>
+      <path d="M572 274V302" fill="none" stroke="#536b68" strokeWidth="1.6" markerEnd="url(#acid-arrow)"/>
+      <Label x={572} y={328}>Excrétés dans l’urine</Label>
+      <text x="572" y="352" textAnchor="middle" fontSize="14" fill="#654c47">NH₄⁺ et H₂PO₄⁻</text>
       <path d={urinePath} fill="none" stroke="#73532e" strokeWidth="1.7" markerEnd="url(#acid-arrow)"/>
       <MovingParticle path={urinePath} color="#73532e"/>
-      <rect x="173" y="470" width="374" height="42" rx="12" fill="#fae8c4" stroke="#b18a55"/>
-      <Label x={360} y={497}>Dans l’urine · NH₄⁺ et H₂PO₄⁻</Label>
+      <text x="147" y="484" textAnchor="middle" fontSize="15" fill="#654c47">Urine</text>
     </g>}
   </Frame>;
 }
