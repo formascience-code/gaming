@@ -161,6 +161,29 @@ function RenalAcidExcretion({ solved }: { solved: boolean }) {
 
 const bufferColors = ['#d5e4ef', '#efd3ce', '#dee8d9'];
 
+function Erythrocyte({ id }: { id: string }) {
+  return <>
+      <defs>
+        <radialGradient id={`${id}-body`} cx="45%" cy="37%" r="68%">
+          <stop offset="0%" stopColor="#ac4848"/>
+          <stop offset="38%" stopColor="#c2615b"/>
+          <stop offset="63%" stopColor="#dc8279"/>
+          <stop offset="82%" stopColor="#ba5652"/>
+          <stop offset="100%" stopColor="#923c40"/>
+        </radialGradient>
+        <radialGradient id={`${id}-curve`}>
+          <stop offset="0%" stopColor="#f8b7a8" stopOpacity=".83"/>
+          <stop offset="100%" stopColor="#f8b7a8" stopOpacity="0"/>
+        </radialGradient>
+      </defs>
+      <path d="M116 239C116 207 163 178 226 176C290 173 348 195 373 224
+        C392 246 367 274 336 288C298 306 228 308 181 297C141 288 116 267 116 239Z"
+        fill={`url(#${id}-body)`} stroke="#9f4b48" strokeWidth="1.5"/>
+      <ellipse cx="246" cy="263" rx="93" ry="23" fill={`url(#${id}-curve)`}/>
+      <path d="M180 218C207 241 275 248 316 218" fill="none" stroke="#a64a47" strokeWidth="2.5" strokeLinecap="round" opacity=".24"/>
+  </>;
+}
+
 function BufferCompartments({ id, solved }: { id: string; solved: Progress['solved'] }) {
   const open = Boolean(solved.estomac);
   const locationsVisible = Boolean(solved['bicarbonate-sang'] || id === 'pancreas');
@@ -171,9 +194,9 @@ function BufferCompartments({ id, solved }: { id: string; solved: Progress['solv
     <path d="M64 147H468M64 287H468" fill="none" stroke="#d6a19a"/>
     <ellipse cx="64" cy="217" rx="18" ry="81" fill="#f6e4dd" stroke="#ae716d" strokeWidth="2"/>
     <Label x={139} y={171}>Plasma</Label>
-    <ellipse cx="313" cy="219" rx="84" ry="38" fill="#ad5c59" stroke="#854843" strokeWidth="2"/>
-    <ellipse cx="313" cy="212" rx="82" ry="32" fill="#d48b81" stroke="#854843" strokeWidth="1.5"/>
-    <ellipse cx="313" cy="207" rx="36" ry="11" fill="#bf736a"/>
+    <g transform="translate(155 65) scale(.63)">
+      <Erythrocyte id="buffer-erythrocyte"/>
+    </g>
     <Label x={313} y={277}>Hématie</Label>
     <path d="M165 335C209 313 390 317 438 346C473 368 470 431 423 452C379 472 213 474 171 449C127 423 127 353 165 335Z" fill="#e5e9db" stroke="#8b9983" strokeWidth="2"/>
     <ellipse cx="186" cy="406" rx="24" ry="34" fill="#c5cbb6" stroke="#8b9983"/>
@@ -181,17 +204,17 @@ function BufferCompartments({ id, solved }: { id: string; solved: Progress['solv
     <path d="M596 72V113C572 118 559 135 560 155C561 178 580 193 607 192C634 193 653 178 654 155C655 135 642 118 618 113V72"
       fill="#f9e5d5" stroke="#a58070" strokeWidth="2"/>
     <ellipse cx="607" cy="72" rx="11" ry="4" fill="#fff5eb" stroke="#a58070" strokeWidth="1.5"/>
-    <text x="659" y="155" fontSize="13" fill="#654c47">Alvéole</text>
+    <text x="607" y="211" textAnchor="middle" fontSize="13" fill="#654c47">Alvéole</text>
     {open && <g className={styles.reveal}>
       <path d={co2Path} fill="none" stroke="#536b68" strokeWidth="1.7" markerEnd="url(#acid-arrow)"/>
       <MovingParticle path={co2Path} color="#8e4b47"/>
-      <text x="564" y="248" fontSize="13" fill="#654c47">CO₂ vers l’alvéole</text>
-      <text x="627" y="91" fontSize="13" fill="#654c47">Air expiré</text>
+      <text x="607" y="248" textAnchor="middle" fontSize="13" fill="#654c47">CO₂ vers l’alvéole</text>
+      <text x="630" y="91" fontSize="13" fill="#654c47">Air expiré</text>
       <Label x={146} y={209}>CO₂ / HCO₃⁻</Label>
       <text x="146" y="231" textAnchor="middle" fontSize="13" fill="#654c47">Tampon ouvert</text>
     </g>}
     {locationsVisible && <g className={styles.reveal}>
-      <text x="313" y="221" textAnchor="middle" fontSize="14" fontWeight="700" fill="#371e1d">Hb + H⁺ ⇌ HHb</text>
+      <text x="313" y="221" textAnchor="middle" fontSize="14" fontWeight="700" fill="#fff7f0" stroke="#773432" strokeWidth="2" paintOrder="stroke">Hb + H⁺ ⇌ HHb</text>
       <text x="382" y="277" fontSize="12" fill="#654c47">· fermé</text>
       <text x="327" y="396" textAnchor="middle" fontSize="14" fill="#304235">Protéines et phosphates · fermés</text>
       <text x="327" y="424" textAnchor="middle" fontSize="15" fill="#304235">HPO₄²⁻ + H⁺ ⇌ H₂PO₄⁻</text>
@@ -354,24 +377,7 @@ function Blood({ lung, ventilation, solved }: { lung: boolean; ventilation: bool
       <ellipse cx="678" cy="225.5" rx="8" ry="93.5" fill="#fae4e0" stroke="#e0ada7" strokeWidth="1"/>
       <text x="688" y="331" textAnchor="end" dominantBaseline="hanging" fill="#654c47" fontSize="14">Capillaire tissulaire · plasma</text>
 
-      <defs>
-        <radialGradient id="erythrocyte-body" cx="45%" cy="37%" r="68%">
-          <stop offset="0%" stopColor="#ac4848"/>
-          <stop offset="38%" stopColor="#c2615b"/>
-          <stop offset="63%" stopColor="#dc8279"/>
-          <stop offset="82%" stopColor="#ba5652"/>
-          <stop offset="100%" stopColor="#923c40"/>
-        </radialGradient>
-        <radialGradient id="erythrocyte-curve">
-          <stop offset="0%" stopColor="#f8b7a8" stopOpacity=".83"/>
-          <stop offset="100%" stopColor="#f8b7a8" stopOpacity="0"/>
-        </radialGradient>
-      </defs>
-      <path d="M116 239C116 207 163 178 226 176C290 173 348 195 373 224
-        C392 246 367 274 336 288C298 306 228 308 181 297C141 288 116 267 116 239Z"
-        fill="url(#erythrocyte-body)" stroke="#9f4b48" strokeWidth="1.5"/>
-      <ellipse cx="246" cy="263" rx="93" ry="23" fill="url(#erythrocyte-curve)"/>
-      <path d="M180 218C207 241 275 248 316 218" fill="none" stroke="#a64a47" strokeWidth="2.5" strokeLinecap="round" opacity=".24"/>
+      <Erythrocyte id="tissue-erythrocyte"/>
       <text x="35" y="276" fill="#654c47" fontSize="14">Hématie</text>
       <path d="M176 101V197" fill="none" stroke="#79544f" strokeWidth="1.6" markerEnd="url(#blood-arrow)"/>
       <text x="188" y="117" fill="#654c47" fontSize="13">Diffusion vers l’hématie</text>
