@@ -44,10 +44,14 @@ export const acidQuestions = [
   check('lactate', 1, 'La réduction du pyruvate en lactate par la lactate déshydrogénase libère directement un H⁺.', vf, [1],
     'Dans le bilan indiqué, la réduction du pyruvate consomme un H⁺. L’hydrolyse de l’ATP constitue une réaction distincte.', ['Regarde de quel côté de la flèche figure H⁺.', 'Compare la réaction de la LDH et l’hydrolyse de l’ATP.'],
     ['Dans la réaction montrée, la LDH régénère du NAD⁺.', true, 'Le NADH est oxydé en NAD⁺ pendant la réduction du pyruvate.']),
-  check('mct', 1, 'Le catabolisme de certains acides aminés soufrés génère une charge acide fixe. Quelle voie assure son élimination nette ?', [
-    'L’excrétion rénale dans les urines', 'L’expiration directe de cette charge fixe', 'La fixation définitive sur l’hémoglobine', 'La sécrétion du CO₂ par l’estomac', 'La glycolyse musculaire',
-  ], [0], 'Une charge en acides fixes, notamment liée à la production de sulfate, requiert une excrétion rénale nette d’acide. Le tamponnement limite d’abord la variation de pH.', ['Un acide fixe ne peut pas être éliminé directement par l’air expiré.', 'Distingue tamponnement et élimination.'],
-  ['Les poumons assurent l’élimination directe des acides fixes.', false, 'Les poumons éliminent le CO₂. Les reins assurent l’excrétion nette de la charge fixe.']),
+  check('mct', 1, 'Le catabolisme de certains acides aminés soufrés génère une charge acide fixe. Quels ions se forment dans la lumière tubulaire lorsque l’ammoniac et le phosphate captent chacun un H⁺ ?', [
+    'NH₄⁺ et H₂PO₄⁻',
+    'NH₄⁺ et HPO₄²⁻',
+    'NH₃ et H₂PO₄⁻',
+    'NH₃ et PO₄³⁻',
+    'NH₄⁺ et HCO₃⁻',
+  ], [0], 'Dans la lumière tubulaire, NH₃ capte un H⁺ pour former NH₄⁺, et HPO₄²⁻ capte un H⁺ pour former H₂PO₄⁻. L’excrétion urinaire de ces ions contribue à l’élimination nette de la charge acide fixe.', ['Les deux espèces de départ sont NH₃ et HPO₄²⁻.', 'En captant un H⁺, chaque espèce gagne un hydrogène et sa charge augmente d’une unité.'],
+    ['Dans la lumière tubulaire, HPO₄²⁻ peut capter un H⁺ et former PO₄³⁻.', false, 'HPO₄²⁻ gagne un hydrogène et forme H₂PO₄⁻. Il faudrait au contraire lui retirer un H⁺ pour former PO₄³⁻.']),
 
   check('estomac', 2, 'Pourquoi appelle-t-on le couple CO₂/HCO₃⁻ un tampon ouvert ?', [
     'Le CO₂ peut être éliminé par ventilation', 'Les deux formes restent dans un compartiment clos', 'Il fonctionne uniquement dans le noyau', 'Il ne peut capter aucun H⁺', 'Il impose un pH identique dans tout l’organisme',
