@@ -224,3 +224,18 @@
   .quizActive :global(.quiz-panel form > .primary:disabled) { opacity: 1; background: #89939d; color: #fff; }
   .quizActive :global(.quiz-panel) { overflow: visible; }
 }
+
+/* Distinct primary quiz action, separate from the slate mission card. */
+.mobileShell :global(.quiz-panel form > .primary) {
+  background: #c2a05a;
+  color: #2b3742;
+  font-weight: 700;
+  border: 1px solid #98783d;
+}
+.mobileShell :global(.quiz-panel form > .primary:hover:enabled) { background: #d5b675; }
+.mobileShell :global(.quiz-panel form > .primary:disabled) {
+  background: #eee5d3;
+  color: #746b5b;
+  border-color: #d8cbb2;
+  opacity: 1;
+}
