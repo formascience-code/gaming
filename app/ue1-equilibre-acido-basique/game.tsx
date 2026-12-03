@@ -138,7 +138,7 @@ export default function AcidGame() {
     else setResults(true);
   }
 
-  return <main className="shell">
+  return <main className={`shell ${styles.mobileShell} ${quiz ? styles.quizActive : ''} `}>
     <GameObjective/>
     <GameHeader title={acidTitle}>
       <a className="control games-back" href="/">← Accueil</a>
