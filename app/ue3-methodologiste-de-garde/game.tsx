@@ -5,7 +5,7 @@ import { GameHeader } from '../game-header';
 import { GameObjective } from '../game-objective';
 import { Results, Stethoscope, type Progress, type Question } from '../quiz';
 import {
-  allDoors, bossMinutes, doorOptions, doorQuestion, doorStamp, dossiers, fiches, gardeTitle, gardeTotal,
+  allDoors, bonusTotal, bossMinutes, doorOptions, doorQuestion, doorStamp, dossiers, fiches, gardeTitle, gardeTotal,
   levels, levelTitles, nightSize, optionNote, researchers, type Dossier, type MapNode,
 } from './dossiers';
 import { readGarde, saveGarde, type GardeSave } from './progress';
@@ -34,13 +34,15 @@ type Play = {
   fresh: MapNode | null; earned: boolean; helped: boolean; flash?: string | null; rescue?: boolean | null; retry?: boolean;
 };
 
-const empty: GardeSave = { progress: { solved: {}, assistance: {} }, attempts: 0, seen: {}, deferred: {}, turn: 0, mapped: [], best: 0 };
+const empty: GardeSave = { progress: { solved: {}, assistance: {} }, attempts: 0, seen: {}, deferred: {}, turn: 0, mapped: [], best: 0, bonus: [] };
 const byId = Object.fromEntries(dossiers.map(dossier => [dossier.id, dossier])) as Record<string, Dossier>;
 const levelDossiers = (level: number) => dossiers.filter(dossier => dossier.level === level);
 const isLevelDone = (level: number, solved: Progress['solved']) => levelDossiers(level).every(dossier => solved[dossier.id]);
 
+const isDone = (save: GardeSave, id: string) => Boolean(save.progress.solved[id]) || save.bonus.includes(id);
+
 function pickNext(level: number, save: GardeSave) {
-  const pending = levelDossiers(level).filter(dossier => !save.progress.solved[dossier.id]);
+  const pending = levelDossiers(level).filter(dossier => !isDone(save, dossier.id));
   return pending.find(dossier => (save.deferred[dossier.id] ?? 0) <= save.turn)
     ?? [...pending].sort((a, b) => (save.deferred[a.id] ?? 0) - (save.deferred[b.id] ?? 0))[0];
 }
@@ -73,7 +75,7 @@ const guidance = [
   'Liaison ou accord ? Une forte corrélation ne prouve pas que deux mesures concordent.',
   'Un délai, des censures : estime avec Kaplan-Meier, compare avec le log-rank, ajuste avec Cox.',
   'Une loi a priori, des données, une loi a posteriori : Bêta(a + s, b + t).',
-  `Douze dossiers tirés au hasard, ${bossMinutes} minutes. Pas de surligneur cette nuit : va droit aux portes.`,
+  'Chaque dossier porte sur un test qui manque encore à ta carte. Réussis-le sans corrigé pour gagner un stéthoscope bonus.',
 ];
 
 export default function GardeGame() {
@@ -112,22 +114,25 @@ export default function GardeGame() {
   const debrief = save.progress.debrief;
   const showDebrief = Boolean(debrief && !play && view === 'office');
   const level = view === 'corridor' ? Math.min(currentLevel, 6) : room;
-  const inNight = view === 'office' && room === 6;
-  const next = view === 'office' && room <= 5 ? pickNext(room, save) : undefined;
+  const inNight = false;
+  const next = view === 'office' ? pickNext(room, save) : undefined;
+  const bonusEarned = save.bonus.length;
+  const bonusDone = bonusEarned >= bonusTotal;
   const nightNext = inNight && night && !night.over && night.end && night.index < night.queue.length ? byId[night.queue[night.index]] : undefined;
   const credits = Object.keys(solved).length;
   const displayedCredits = credits - (flight ? 1 : 0);
-  const unlocked = useMemo(() => new Set([...dossiers.filter(item => solved[item.id]).map(item => item.map), ...save.mapped] as MapNode[]), [solved, save.mapped]);
+  const unlocked = useMemo(() => new Set([...dossiers.filter(item => isDone(save, item.id)).map(item => item.map), ...save.mapped] as MapNode[]), [solved, save.mapped, save.bonus]);
   const nextRetry = Boolean(next && (save.seen[next.id] ?? 0) > 0);
-  const toRedo = room <= 5 ? levelDossiers(room).filter(item => !solved[item.id] && (save.seen[item.id] ?? 0) > 0).length : 0;
-  const levelEarned = level <= 5 ? levelDossiers(level).filter(item => solved[item.id]).length : 0;
+  const toRedo = levelDossiers(room).filter(item => !isDone(save, item.id) && (save.seen[item.id] ?? 0) > 0).length;
+  const levelEarned = level <= 5 ? levelDossiers(level).filter(item => solved[item.id]).length : bonusEarned;
   const remaining = night?.end ? Math.max(0, night.end - now) : bossMinutes * 60000;
   const clock = `${Math.floor(remaining / 60000)}:${String(Math.floor(remaining / 1000) % 60).padStart(2, '0')}`;
-  const idle = view === 'office' && !play && !showDebrief && (room <= 5 ? Boolean(next) : !night?.over);
+  const idle = view === 'office' && !play && !showDebrief && Boolean(next);
   const nightOver = inNight && !play && Boolean(night?.over);
   const panelOpen = view === 'office' && Boolean(play || showDebrief || idle || nightOver);
-  const doorStates: DoorState[] = [1, 2, 3, 4, 5].map(item => isLevelDone(item, solved) ? 'done' : item === currentLevel ? 'current' : 'locked');
-  const earnedByLevel = [1, 2, 3, 4, 5].map(item => levelDossiers(item).filter(entry => solved[entry.id]).length);
+  const doorStates: DoorState[] = [1, 2, 3, 4, 5, 6].map(item => item === 6 ? (currentLevel < 6 ? 'locked' : bonusDone ? 'done' : 'current')
+    : isLevelDone(item, solved) ? 'done' : item === currentLevel ? 'current' : 'locked');
+  const earnedByLevel = [1, 2, 3, 4, 5].map(item => levelDossiers(item).filter(entry => solved[entry.id]).length).concat(bonusEarned);
 
   useEffect(() => { panelHeading.current?.focus({ preventScroll: true }); }, [play?.id, play?.phase, play?.door, showDebrief, nightOver, view]);
 
@@ -159,9 +164,9 @@ export default function GardeGame() {
   }
 
   function openDossier(item: Dossier) {
-    const twin = item.level <= 5 && Boolean(item.twin) && (save.seen[item.id] ?? 0) % 2 === 1;
+    const twin = Boolean(item.twin) && (save.seen[item.id] ?? 0) % 2 === 1;
     setMapOpen(false);
-    setPlay({ id: item.id, twin, phase: item.level === 6 ? 'door' : 'read', door: 0, found: [], revealed: false, picked: null, first: null, wrong: null, results: [], fresh: null, earned: false, helped: false, retry: item.level <= 5 && (save.seen[item.id] ?? 0) > 0 });
+    setPlay({ id: item.id, twin, phase: 'read', door: 0, found: [], revealed: false, picked: null, first: null, wrong: null, results: [], fresh: null, earned: false, helped: false, retry: (save.seen[item.id] ?? 0) > 0 });
   }
 
   function startNight() {
@@ -201,19 +206,18 @@ export default function GardeGame() {
       return;
     }
     const clean = !resultsSoFar.includes('ko');
-    const fresh = !unlocked.has(dossier.map) && resultsSoFar[resultsSoFar.length - 1] === 'ok' ? dossier.map : null;
-    const earned = clean && dossier.level <= 5 && !solved[dossier.id];
+    const earned = clean && !isDone(save, dossier.id);
+    const fresh = earned && !unlocked.has(dossier.map) ? dossier.map : null;
     if (earned) flyStethoscope();
-    if (dossier.level === 6 && night) setNight({ ...night, validated: night.validated + (clean ? 1 : 0) });
     persist(previous => {
       const value: GardeSave = { ...previous, turn: previous.turn + 1, seen: { ...previous.seen, [dossier.id]: (previous.seen[dossier.id] ?? 0) + 1 } };
-      if (fresh && dossier.level === 6) value.mapped = [...previous.mapped, dossier.map];
-      if (dossier.level <= 5) {
+      {
         const deferred = { ...previous.deferred };
         if (clean) delete deferred[dossier.id];
         else deferred[dossier.id] = previous.turn + 3;
         value.deferred = deferred;
-        if (earned) {
+        if (earned && dossier.level === 6) value.bonus = [...previous.bonus, dossier.id];
+        else if (earned) {
           value.progress = { ...previous.progress, solved: { ...previous.progress.solved, [dossier.id]: (previous.seen[dossier.id] ?? 0) > 0 || play.helped ? 'avec aide' : 'spontanée' } };
           if (isLevelDone(dossier.level, value.progress.solved)) value.progress.debrief = dossier.level;
         }
@@ -241,11 +245,12 @@ export default function GardeGame() {
     const statement = rescueStatement();
     if (!play || !dossier || !statement || play.rescue !== undefined && play.rescue !== null) return;
     const right = value === statement.truth;
-    if (right && !solved[dossier.id]) {
+    if (right && !isDone(save, dossier.id)) {
       flyStethoscope();
       persist(previous => {
         const deferred = { ...previous.deferred };
         delete deferred[dossier.id];
+        if (dossier.level === 6) return { ...previous, deferred, bonus: [...previous.bonus, dossier.id] };
         const value: GardeSave = { ...previous, deferred, progress: { ...previous.progress, solved: { ...previous.progress.solved, [dossier.id]: 'avec aide' } } };
         if (isLevelDone(dossier.level, value.progress.solved)) value.progress.debrief = dossier.level;
         return value;
@@ -280,7 +285,7 @@ export default function GardeGame() {
   const segments = dossier ? parse(play!.twin && dossier.twin ? dossier.twin : dossier.text) : [];
   const clues = segments.filter(segment => segment.clue).length;
   const allFound = play ? play.revealed || play.found.length === clues : false;
-  const bubble = !play ? (room === 6 ? (night?.over ? 'La nuit est finie. Va te reposer !' : 'Il est 3 h. Les dossiers s’empilent : huit minutes pour tout orienter !') : nextRetry ? 'Je reviens avec un dossier proche du précédent, pour vérifier !' : 'Bonsoir ! Tu as un moment pour mon étude ?')
+  const bubble = !play ? (room === 6 && !next ? 'Bravo, la carte des tests est complète ! Va te reposer.' : room === 6 && !nextRetry ? 'Il est 3 h. Un dernier dossier avant de dormir ?' : nextRetry ? 'Je reviens avec un dossier proche du précédent, pour vérifier !' : 'Bonsoir ! Tu as un moment pour mon étude ?')
     : play.phase === 'read' ? 'Voici mon protocole. Qu’est-ce qui décide du test ?'
     : play.phase === 'verdict' ? (errors && !play.earned ? 'Merci. Je reviendrai avec un dossier proche pour vérifier.' : 'Parfait, je lance l’analyse !')
     : play.wrong !== null ? 'Aïe… le Relecteur 2 a des remarques.' : play.first !== null ? 'Hmm, tu es sûr ? Relis bien mon protocole.' : doorQuestion(dossier!.doors[play.door]);
@@ -312,62 +317,61 @@ export default function GardeGame() {
   </ol>;
 
   const lost = Boolean(play && (play.results.includes('ko') || play.wrong !== null));
-  const stake = play && room <= 5 && <p className={`${styles.stake} ${lost ? styles.stakeLost : ''}`}>
+  const stake = play && <p className={`${styles.stake} ${lost ? styles.stakeLost : ''}`}>
     <Stethoscope size={20}/>
     <span>{lost ? <><b>Stéthoscope perdu pour ce dossier.</b> Le Relecteur 2 a dû corriger une étape. Finis le dossier : une question Vrai/Faux de rattrapage te permettra de le regagner.</>
       : <><b>1 stéthoscope en jeu.</b> Il est gagné à la fin du dossier si aucune étape n’a besoin du corrigé du Relecteur 2.</>}</span>
   </p>;
 
-  const rescue = play?.phase === 'verdict' && room <= 5 && errors ? rescueStatement() : null;
+  const rescue = play?.phase === 'verdict' && errors ? rescueStatement() : null;
   const rescued = rescue && play.rescue !== undefined && play.rescue !== null;
 
   const sidebarButton = view === 'corridor'
-    ? { label: currentLevel === 6 ? 'Voir la carte des tests' : `Entrer : ${levels[currentLevel - 1].decor}`, action: () => currentLevel === 6 ? setMapOpen(true) : enter(currentLevel) }
+    ? { label: currentLevel === 6 ? (bonusDone ? 'Voir la carte des tests' : 'Entrer : Chambre de garde') : `Entrer : ${levels[currentLevel - 1].decor}`, action: () => currentLevel === 6 && bonusDone ? setMapOpen(true) : enter(currentLevel) }
     : play || showDebrief || nightOver ? { label: play ? 'Retour au dossier' : showDebrief ? 'Voir le bilan du bureau' : 'Voir la fin de la garde', action: () => panelHeading.current?.focus() }
-    : room === 6 ? { label: `Commencer la nuit (${bossMinutes} min)`, action: startNight }
     : next ? { label: 'Ouvrir le dossier', action: () => openDossier(next) }
     : { label: 'Retourner dans le couloir', action: backToCorridor };
 
   return <main className={`shell ${styles.shell}`}>
     <GameObjective missions={5} missionLabel="Bureaux" total={gardeTotal}
       goal={`Parcours le couloir du CHU de FormaScience, traite les dossiers des 5 bureaux et récolte les ${gardeTotal} stéthoscopes.`}
-      rule={<>Chaque bureau compte 4 dossiers. Chaque <strong>dossier validé</strong> rapporte <strong>1 stéthoscope</strong>. À chaque étape, le Relecteur 2 te laisse une seconde chance ; s’il doit donner le corrigé, le dossier reviendra plus tard.</>}/>
+      rule={<>Chaque bureau compte 4 dossiers. Chaque <strong>dossier validé</strong> rapporte <strong>1 stéthoscope</strong>. À chaque étape, le Relecteur 2 te laisse une seconde chance ; s’il doit donner le corrigé, le dossier reviendra plus tard. Une fois les 5 bureaux finis, la <strong>chambre de garde</strong> rapporte des stéthoscopes bonus et complète la carte des tests.</>}/>
     <GameHeader title={`UE3 - ${gardeTitle}`}>
       <a className="control games-back" href="/">← Accueil</a>
       <button type="button" className="control restart-button" disabled={!ready || credits === 0 && save.attempts === 0}
         onClick={() => restart.current?.showModal()}>Recommencer</button>
       <button ref={counter} type="button" className="credit-counter stethoscope-counter"
         onClick={() => setResults(true)} aria-label={`Bilan · ${displayedCredits} stéthoscopes`}>
-        <Stethoscope size={17}/><strong>{displayedCredits}</strong>
+        <Stethoscope size={17}/><strong>{displayedCredits}</strong>{bonusEarned > 0 && <small className={styles.bonusCount}>+{bonusEarned}</small>}
       </button>
     </GameHeader>
 
     <div className={panelOpen ? 'workspace challenge-open' : 'workspace'}>
       <aside className="sidebar">
         <section className="mission">
-          <div className="eyebrow">{view === 'corridor' ? 'COULOIR · CHU DE FORMASCIENCE' : room === 6 ? 'BONUS · SALLE DE GARDE' : `BUREAU 0${room} / 05`}</div>
-          <h2>{view === 'corridor' && currentLevel === 6 ? 'Tous les bureaux sont traités' : levels[level - 1].title}</h2>
+          <div className="eyebrow">{view === 'corridor' ? 'COULOIR · CHU DE FORMASCIENCE' : room === 6 ? 'BONUS · CHAMBRE DE GARDE' : `BUREAU 0${room} / 05`}</div>
+          <h2>{view === 'corridor' && currentLevel === 6 ? (bonusDone ? 'Carte des tests complète' : 'Tous les bureaux sont traités') : levels[level - 1].title}</h2>
           <div className="zone-pill"><i/> {view === 'corridor' ? 'Couloir · CHU de FormaScience' : `${levels[level - 1].decor} · ${levels[level - 1].time}`}</div>
-          <p className="mission-count">{level <= 5 ? `${levelEarned} / 4 stéthoscopes pour ce bureau${view === 'office' && toRedo ? ` · ${toRedo} dossier${toRedo > 1 ? 's' : ''} à reprendre` : ''}` : `${credits} / ${gardeTotal} stéthoscopes au total`}</p>
-          <p className="guidance">{view === 'corridor' ? (currentLevel === 6 ? 'Bravo ! Les 5 bureaux sont traités. Ouvre la carte des tests pour réviser.' : 'Avance dans le couloir et pousse la porte du bureau qui s’allume.') : showDebrief ? 'Bureau terminé. Ton bilan est disponible.' : guidance[level - 1]}</p>
+          <p className="mission-count">{level <= 5 ? `${levelEarned} / 4 stéthoscopes pour ce bureau${view === 'office' && toRedo ? ` · ${toRedo} dossier${toRedo > 1 ? 's' : ''} à reprendre` : ''}` : `${credits} / ${gardeTotal} stéthoscopes + ${bonusEarned} / ${bonusTotal} bonus`}</p>
+          <p className="guidance">{view === 'corridor' ? (currentLevel === 6 ? (bonusDone ? 'Bravo ! Tu as tout fini, carte des tests comprise. Imprime-la pour réviser.' : 'Bravo ! Les 5 bureaux sont traités. La chambre de garde, au bout du couloir, rapporte des stéthoscopes bonus et complète la carte des tests.') : 'Avance dans le couloir et pousse la porte du bureau qui s’allume.') : showDebrief ? 'Bureau terminé. Ton bilan est disponible.' : guidance[level - 1]}</p>
           <button className="primary" disabled={!ready} onClick={sidebarButton.action}>{sidebarButton.label}</button>
         </section>
 
         <section className="route-card" aria-labelledby="garde-route">
           <div className="route-head"><h3 id="garde-route">Les 5 bureaux</h3><span>{credits} / {gardeTotal} stéthoscopes</span></div>
           <progress value={credits} max={gardeTotal} aria-label="Stéthoscopes du parcours"/>
-          <ol className="mission-track">{levels.slice(0, 5).map((item, index) => {
+          <ol className="mission-track">{levels.map((item, index) => {
             const boss = index === 5;
-            const done = boss ? 0 : earnedByLevel[index];
-            const complete = !boss && done === 4;
+            const done = earnedByLevel[index];
+            const complete = boss ? bonusDone : done === 4;
             const active = (view === 'office' ? room : currentLevel) === index + 1;
             const open = boss ? currentLevel === 6 : index + 1 <= currentLevel;
             return <li key={item.title} className={complete && !active ? 'complete' : active ? 'active' : 'locked'} aria-current={active ? 'step' : undefined}>
               <span className="mission-badge">{complete ? '✓' : boss ? '★' : index + 1}</span>
-              <div><strong>{item.title}</strong><small>{`${item.decor} · ${complete ? 'Accompli' : open ? 'Ouvert' : 'Fermé'} · ${done}/4`}</small></div>
+              <div><strong>{item.title}</strong><small>{`${item.decor} · ${complete ? 'Accompli' : open ? 'Ouvert' : 'Fermé'} · ${boss ? `${done}/${bonusTotal} bonus` : `${done}/4`}`}</small></div>
             </li>;
           })}</ol>
-          <p>Chaque dossier validé rapporte un stéthoscope.</p>
+          <p>Chaque dossier validé rapporte un stéthoscope. La chambre de garde rapporte des stéthoscopes bonus, en plus des {gardeTotal}.</p>
         </section>
       </aside>
 
@@ -384,10 +388,10 @@ export default function GardeGame() {
           </div>
           <div className={styles.drawing}>
             {passage && <div key={passage} className={styles.passage} aria-hidden="true" onAnimationEnd={event => { if (event.target === event.currentTarget) setPassage(null); }}>
-              <div className={styles.passWall} style={{ '--service': serviceColors[(passage - 1) % 5] } as React.CSSProperties}>
+              <div className={styles.passWall} style={{ '--service': serviceColors[passage - 1] } as React.CSSProperties}>
                 <div className={styles.passPlaque}>
-                  <svg viewBox="-14 -14 28 28" width="34" height="34" aria-hidden="true"><Pictogram index={(passage - 1) % 5} color={serviceColors[(passage - 1) % 5]}/></svg>
-                  <span><b>{plaques[(passage - 1) % 5]}</b><small>Bureau {passage} · {levels[passage - 1].time}</small></span>
+                  <svg viewBox="-14 -14 28 28" width="34" height="34" aria-hidden="true"><Pictogram index={passage - 1} color={serviceColors[passage - 1]}/></svg>
+                  <span><b>{plaques[passage - 1]}</b><small>{passage === 6 ? 'Bonus' : `Bureau ${passage}`} · {levels[passage - 1].time}</small></span>
                 </div>
                 <div className={styles.passFrame}>
                   <div className={styles.passRoom}/>
@@ -409,7 +413,7 @@ export default function GardeGame() {
                   <span className={styles.folderTab}>Protocole n° {dossiers.indexOf(dossier) + 1}</span>
                   <div className={styles.sheet}>
                     <PaperClip/>
-                    <header className={styles.sheetHead}><span>CHU de FormaScience</span><span>{room === 6 && night ? `Garde · dossier ${night.index + 1}/${night.queue.length}` : `Bureau ${room}`}</span></header>
+                    <header className={styles.sheetHead}><span>CHU de FormaScience</span><span>{room === 6 ? 'Chambre de garde' : `Bureau ${room}`}</span></header>
                     <p className={styles.requester}>Demande de {researchers[person].name}, {researchers[person].role.toLowerCase()}{play.retry && <b className={styles.redoTag}>À reprendre</b>}</p>
                     {dossier.pair && room <= 5 && <span className={styles.pair}>Dossier jumeau</span>}
                     <div className={styles.sheetBody}>
@@ -430,12 +434,12 @@ export default function GardeGame() {
                     {play.wrong !== null && <span className={styles.reviewerStamp} aria-hidden="true">Relecteur 2</span>}
                   </div>
                 </article> : <button key={next?.id ?? 'none'} type="button" className={`${styles.folder} ${styles.closedFolder} ${styles.dropIn}`} disabled={!idle}
-                  onClick={() => room === 6 ? startNight() : next && openDossier(next)}>
-                  <span className={styles.folderTab}>{next ? `Protocole n° ${dossiers.indexOf(next) + 1}` : room === 6 ? 'Nuit de garde' : 'Bureau terminé'}</span>
+                  onClick={() => next && openDossier(next)}>
+                  <span className={styles.folderTab}>{next ? `Protocole n° ${dossiers.indexOf(next) + 1}` : 'Bureau terminé'}</span>
                   <span className={styles.flap}>
-                    <span className={styles.flapSticker}><small>CHU de FormaScience</small><strong>{next ? `Protocole n° ${dossiers.indexOf(next) + 1}` : room === 6 ? `${nightSize} dossiers` : 'Bureau terminé'}</strong><small>{next ? `Demande de ${researchers[next.researcher].name}` : room === 6 ? `${bossMinutes} minutes` : ''}</small></span>
+                    <span className={styles.flapSticker}><small>CHU de FormaScience</small><strong>{next ? `Protocole n° ${dossiers.indexOf(next) + 1}` : 'Bureau terminé'}</strong><small>{next ? `Demande de ${researchers[next.researcher].name}` : ''}</small></span>
                     {nextRetry && <span className={styles.redoStamp}>À reprendre</span>}
-                    {idle && <span className={styles.closedLabel}>{room === 6 ? 'Commencer la nuit de garde' : 'Ouvrir le dossier'}</span>}
+                    {idle && <span className={styles.closedLabel}>Ouvrir le dossier</span>}
                   </span>
                 </button>}
                 <Highlighters active={play?.phase === 'read'}/>
@@ -446,14 +450,12 @@ export default function GardeGame() {
       </div>
 
       {idle && <section className="quiz-panel quiz-dialog" aria-labelledby="garde-panel">
-        <div className="dialog-head"><div className="eyebrow">{room === 6 ? 'Bonus · salle de garde' : `Bureau ${room} · ${nextRetry ? 'Dossier à reprendre' : 'Nouveau dossier'} · Protocole n° ${dossiers.indexOf(next!) + 1}`}</div></div>
-        <h2 id="garde-panel" ref={panelHeading} tabIndex={-1}>{room === 6 ? 'La nuit de garde commence' : nextRetry ? 'Un dossier revient : à reprendre' : 'Un dossier t’attend sur le bureau'}</h2>
-        <p className={styles.panelText}>{room === 6
-          ? `${nightSize} dossiers tirés au hasard parmi les pièges des annales, en ${bossMinutes} minutes. C’est un entraînement : pas de stéthoscope en jeu, mais ton record est gardé.`
-          : `${researchers[next!.researcher].name}, ${researchers[next!.researcher].role.toLowerCase()}, ${nextRetry ? 'revient avec' : 'vient de déposer un nouveau dossier :'} le protocole n° ${dossiers.indexOf(next!) + 1}. Lis-le, surligne les indices, puis franchis les étapes une à une jusqu’au bon test.`}</p>
-        {room <= 5 && nextRetry && <p className={styles.redoBanner}><b>Dossier à reprendre : même piège, nouveau contexte.</b> Tu avais eu besoin du corrigé du Relecteur 2 sur ce protocole. Il revient avec un autre habillage clinique : c’est ta chance de gagner son stéthoscope.</p>}
-        {room <= 5 && <p className={styles.stake}><Stethoscope size={20}/><span><b>Ce dossier rapporte 1 stéthoscope</b> s’il est réussi sans corrigé. Déjà gagnés dans ce bureau : {earnedByLevel[room - 1]} / 4.</span></p>}
-        <button className="primary" type="button" disabled={!ready} onClick={() => room === 6 ? startNight() : openDossier(next!)}>{room === 6 ? `Commencer la nuit (${bossMinutes} min)` : 'Ouvrir le dossier'} →</button>
+        <div className="dialog-head"><div className="eyebrow">{`${room === 6 ? 'Chambre de garde' : `Bureau ${room}`} · ${nextRetry ? 'Dossier à reprendre' : 'Nouveau dossier'} · Protocole n° ${dossiers.indexOf(next!) + 1}`}</div></div>
+        <h2 id="garde-panel" ref={panelHeading} tabIndex={-1}>{nextRetry ? 'Un dossier revient : à reprendre' : 'Un dossier t’attend sur le bureau'}</h2>
+        <p className={styles.panelText}>{`${room === 6 && !nextRetry ? 'Chambre de garde : ces dossiers portent sur les tests qui manquent encore à ta carte. ' : ''}${researchers[next!.researcher].name}, ${researchers[next!.researcher].role.toLowerCase()}, ${nextRetry ? 'revient avec' : 'vient de déposer un nouveau dossier :'} le protocole n° ${dossiers.indexOf(next!) + 1}. Lis-le, surligne les indices, puis franchis les étapes une à une jusqu’au bon test.`}</p>
+        {nextRetry && <p className={styles.redoBanner}><b>Dossier à reprendre : même piège, nouveau contexte.</b> Tu avais eu besoin du corrigé du Relecteur 2 sur ce protocole. Il revient avec un autre habillage clinique : c’est ta chance de gagner son stéthoscope.</p>}
+        <p className={styles.stake}><Stethoscope size={20}/><span>{room === 6 ? <><b>Ce dossier rapporte 1 stéthoscope bonus</b> s’il est réussi sans corrigé. Bonus gagnés : {bonusEarned} / {bonusTotal}.</> : <><b>Ce dossier rapporte 1 stéthoscope</b> s’il est réussi sans corrigé. Déjà gagnés dans ce bureau : {earnedByLevel[room - 1]} / 4.</>}</span></p>
+        <button className="primary" type="button" disabled={!ready} onClick={() => openDossier(next!)}>Ouvrir le dossier →</button>
       </section>}
 
       {play && dossier && play.phase === 'read' && <section className="quiz-panel quiz-dialog" aria-labelledby="garde-panel">
@@ -482,7 +484,7 @@ export default function GardeGame() {
         const options = doorOptions(door);
         const reviewing = play.wrong !== null;
         return <section className="quiz-panel quiz-dialog" aria-labelledby="garde-panel">
-          <div className="dialog-head"><div className="eyebrow">{room === 6 ? 'Nuit de garde' : `Bureau ${room}`} · Étape {play.door + 1} sur {dossier.doors.length}</div></div>
+          <div className="dialog-head"><div className="eyebrow">{room === 6 ? 'Chambre de garde' : `Bureau ${room}`} · Étape {play.door + 1} sur {dossier.doors.length}</div></div>
           {doorTrack}
           {play.flash && play.first === null && !reviewing && <p key={play.door} className={styles.flash} role="status">{play.flash}</p>}
           <h2 id="garde-panel" ref={panelHeading} tabIndex={-1}>{doorQuestion(door)}</h2>
@@ -516,9 +518,11 @@ export default function GardeGame() {
         {doorTrack}
         <h2 id="garde-panel" ref={panelHeading} tabIndex={-1}>{errors ? (play.earned ? 'Stéthoscope regagné au rattrapage !' : 'Test trouvé, avec le corrigé du Relecteur 2') : 'Dossier validé !'}</h2>
         <span className={styles.verdictStamp}>{dossier.test}</span>
-        {room <= 5 && (play.earned ? <div className="quiz-reward" role="status"><Stethoscope size={28}/><div>
+        {play.earned && (room === 6 ? <div className="quiz-reward" role="status"><Stethoscope size={28}/><div>
+          <strong>+1 stéthoscope bonus !</strong><p>{bonusEarned} / {bonusTotal} bonus</p><small>{credits} / {gardeTotal} + {bonusEarned} bonus au total</small>
+        </div></div> : <div className="quiz-reward" role="status"><Stethoscope size={28}/><div>
           <strong>+1 stéthoscope gagné !</strong><p>{levelEarned} / 4 pour ce bureau</p><small>{credits} / {gardeTotal} au total</small>
-        </div></div> : null)}
+        </div></div>)}
         {rescue && <section className={styles.rescue} aria-live="polite">
           <div className={styles.rescueHead}><Stethoscope size={22}/><div><strong>Rattrapage · Vrai ou faux ?</strong><span>Réponds juste pour regagner le stéthoscope de ce dossier.</span></div></div>
           <p className={styles.rescueText}>{rescue.text}</p>
@@ -531,10 +535,9 @@ export default function GardeGame() {
             ? <p className={styles.rescueOk}><b>Bien vu, c’est {rescue.truth ? 'vrai' : 'faux'} !</b> {rescue.door.why}</p>
             : <p className={styles.rescueKo}><b>Raté, c’est {rescue.truth ? 'vrai' : 'faux'}.</b> {rescue.door.why} Ce dossier reviendra dans ce bureau après un ou deux autres dossiers, marqué « À reprendre », avec un autre habillage clinique : tu pourras retenter son stéthoscope.</p>)}
         </section>}
-        {room === 6 && night && <p className={styles.note}>{night.validated} dossier{night.validated > 1 ? 's' : ''} validé{night.validated > 1 ? 's' : ''} cette nuit.</p>}
         {dossier.trap && <div className={styles.trap}><strong>Piège travaillé{dossier.source ? ` · ${dossier.source}` : ''}</strong><p>{dossier.trap}</p></div>}
         {play.fresh && <p className={styles.pin}>📌 Nouvelle branche épinglée sur la carte des tests.</p>}
-        <button className="primary" type="button" disabled={Boolean(rescue && !rescued && !solved[dossier.id])} onClick={continueAfterVerdict}>{room === 6 ? (night && night.index + 1 < night.queue.length ? 'Dossier suivant →' : 'Fin de la nuit') : debrief ? 'Voir le bilan du bureau' : 'Rendre le dossier et passer au suivant →'}</button>
+        <button className="primary" type="button" disabled={Boolean(rescue && !rescued && !isDone(save, dossier.id))} onClick={continueAfterVerdict}>{room === 6 && bonusDone ? 'Rendre le dossier : carte complète !' : debrief ? 'Voir le bilan du bureau' : 'Rendre le dossier et passer au suivant →'}</button>
       </section>}
 
       {showDebrief && debrief && <section className="mission-debrief quiz-panel" aria-labelledby="garde-debrief">
@@ -546,9 +549,9 @@ export default function GardeGame() {
         <p className="debrief-total">{credits} / {gardeTotal} stéthoscopes au total</p>
         <div className="debrief-location"><strong>À retenir</strong><p>{levels[debrief - 1].summary}</p></div>
         <div className="debrief-unlock">
-          <span className="eyebrow">{currentLevel === 6 ? 'Parcours terminé' : 'Porte suivante déverrouillée'}</span>
-          <strong>{currentLevel === 6 ? 'Les 5 bureaux sont terminés' : levels[currentLevel - 1].decor}</strong>
-          <span>{currentLevel === 6 ? 'Ta carte des tests est complète : imprime-la pour réviser.' : `Bureau ${currentLevel} · ${levels[currentLevel - 1].title}`}</span>
+          <span className="eyebrow">{currentLevel === 6 ? 'Chambre de garde déverrouillée' : 'Porte suivante déverrouillée'}</span>
+          <strong>{currentLevel === 6 ? `Les 5 bureaux sont terminés : ${gardeTotal} / ${gardeTotal}` : levels[currentLevel - 1].decor}</strong>
+          <span>{currentLevel === 6 ? `Au bout du couloir, ${bonusTotal} dossiers bonus complètent la carte des tests.` : `Bureau ${currentLevel} · ${levels[currentLevel - 1].title}`}</span>
         </div>
         <button className="primary" onClick={leaveDebrief}>Retourner dans le couloir →</button>
       </section>}
