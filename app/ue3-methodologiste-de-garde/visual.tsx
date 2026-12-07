@@ -251,10 +251,10 @@ export function TestMap({ unlocked, fresh }: { unlocked: Set<MapNode>; fresh?: M
 }
 
 export type DoorState = 'done' | 'current' | 'open' | 'locked';
-const plaques = ['Recherche clinique', 'Laboratoire', 'Imagerie', 'Oncologie', 'Bibliothèque'];
-const serviceColors = ['#3f8f8a', '#4a78b5', '#7a5aa6', '#c27a3a', '#5e8f4a'];
+export const plaques = ['Recherche clinique', 'Laboratoire', 'Imagerie', 'Oncologie', 'Bibliothèque'];
+export const serviceColors = ['#3f8f8a', '#4a78b5', '#7a5aa6', '#c27a3a', '#5e8f4a'];
 
-function Pictogram({ index, color }: { index: number; color: string }) {
+export function Pictogram({ index, color }: { index: number; color: string }) {
   const stroke = { fill: 'none', stroke: '#fff', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return <g>
     <circle r="13" fill={color}/>

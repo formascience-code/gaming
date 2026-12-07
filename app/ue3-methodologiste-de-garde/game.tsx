@@ -9,7 +9,7 @@ import {
   levels, levelTitles, nightSize, optionNote, researchers, type Dossier, type MapNode,
 } from './dossiers';
 import { readGarde, saveGarde, type GardeSave } from './progress';
-import { Corridor, Desk, Highlighters, PaperClip, Researcher, TestMap, mapLeafCount, type DoorState, type Mood } from './visual';
+import { Corridor, Desk, Highlighters, PaperClip, Pictogram, plaques, serviceColors, Researcher, TestMap, mapLeafCount, type DoorState, type Mood } from './visual';
 import styles from './garde.module.css';
 
 type Result = 'ok' | 'ko' | 'auto';
@@ -31,7 +31,7 @@ function autoCount(dossier: Dossier) {
 type Play = {
   id: string; twin: boolean; phase: 'read' | 'door' | 'verdict'; door: number;
   found: number[]; revealed: boolean; picked: number | null; first: number | null; wrong: number | null; results: Result[];
-  fresh: MapNode | null; earned: boolean; helped: boolean; flash?: string | null; rescue?: boolean | null;
+  fresh: MapNode | null; earned: boolean; helped: boolean; flash?: string | null; rescue?: boolean | null; retry?: boolean;
 };
 
 const empty: GardeSave = { progress: { solved: {}, assistance: {} }, attempts: 0, seen: {}, deferred: {}, turn: 0, mapped: [], best: 0 };
@@ -118,6 +118,8 @@ export default function GardeGame() {
   const credits = Object.keys(solved).length;
   const displayedCredits = credits - (flight ? 1 : 0);
   const unlocked = useMemo(() => new Set([...dossiers.filter(item => solved[item.id]).map(item => item.map), ...save.mapped] as MapNode[]), [solved, save.mapped]);
+  const nextRetry = Boolean(next && (save.seen[next.id] ?? 0) > 0);
+  const toRedo = room <= 5 ? levelDossiers(room).filter(item => !solved[item.id] && (save.seen[item.id] ?? 0) > 0).length : 0;
   const levelEarned = level <= 5 ? levelDossiers(level).filter(item => solved[item.id]).length : 0;
   const remaining = night?.end ? Math.max(0, night.end - now) : bossMinutes * 60000;
   const clock = `${Math.floor(remaining / 60000)}:${String(Math.floor(remaining / 1000) % 60).padStart(2, '0')}`;
@@ -159,7 +161,7 @@ export default function GardeGame() {
   function openDossier(item: Dossier) {
     const twin = item.level <= 5 && Boolean(item.twin) && (save.seen[item.id] ?? 0) % 2 === 1;
     setMapOpen(false);
-    setPlay({ id: item.id, twin, phase: item.level === 6 ? 'door' : 'read', door: 0, found: [], revealed: false, picked: null, first: null, wrong: null, results: [], fresh: null, earned: false, helped: false });
+    setPlay({ id: item.id, twin, phase: item.level === 6 ? 'door' : 'read', door: 0, found: [], revealed: false, picked: null, first: null, wrong: null, results: [], fresh: null, earned: false, helped: false, retry: item.level <= 5 && (save.seen[item.id] ?? 0) > 0 });
   }
 
   function startNight() {
@@ -278,7 +280,7 @@ export default function GardeGame() {
   const segments = dossier ? parse(play!.twin && dossier.twin ? dossier.twin : dossier.text) : [];
   const clues = segments.filter(segment => segment.clue).length;
   const allFound = play ? play.revealed || play.found.length === clues : false;
-  const bubble = !play ? (room === 6 ? (night?.over ? 'La nuit est finie. Va te reposer !' : 'Il est 3 h. Les dossiers s’empilent : huit minutes pour tout orienter !') : 'Bonsoir ! Tu as un moment pour mon étude ?')
+  const bubble = !play ? (room === 6 ? (night?.over ? 'La nuit est finie. Va te reposer !' : 'Il est 3 h. Les dossiers s’empilent : huit minutes pour tout orienter !') : nextRetry ? 'Je reviens avec un dossier proche du précédent, pour vérifier !' : 'Bonsoir ! Tu as un moment pour mon étude ?')
     : play.phase === 'read' ? 'Voici mon protocole. Qu’est-ce qui décide du test ?'
     : play.phase === 'verdict' ? (errors && !play.earned ? 'Merci. Je reviendrai avec un dossier proche pour vérifier.' : 'Parfait, je lance l’analyse !')
     : play.wrong !== null ? 'Aïe… le Relecteur 2 a des remarques.' : play.first !== null ? 'Hmm, tu es sûr ? Relis bien mon protocole.' : doorQuestion(dossier!.doors[play.door]);
@@ -346,7 +348,7 @@ export default function GardeGame() {
           <div className="eyebrow">{view === 'corridor' ? 'COULOIR · CHU DE FORMASCIENCE' : room === 6 ? 'BONUS · SALLE DE GARDE' : `BUREAU 0${room} / 05`}</div>
           <h2>{view === 'corridor' && currentLevel === 6 ? 'Tous les bureaux sont traités' : levels[level - 1].title}</h2>
           <div className="zone-pill"><i/> {view === 'corridor' ? 'Couloir · CHU de FormaScience' : `${levels[level - 1].decor} · ${levels[level - 1].time}`}</div>
-          <p className="mission-count">{level <= 5 ? `${levelEarned} / 4 stéthoscopes pour ce bureau` : `${credits} / ${gardeTotal} stéthoscopes au total`}</p>
+          <p className="mission-count">{level <= 5 ? `${levelEarned} / 4 stéthoscopes pour ce bureau${view === 'office' && toRedo ? ` · ${toRedo} dossier${toRedo > 1 ? 's' : ''} à reprendre` : ''}` : `${credits} / ${gardeTotal} stéthoscopes au total`}</p>
           <p className="guidance">{view === 'corridor' ? (currentLevel === 6 ? 'Bravo ! Les 5 bureaux sont traités. Ouvre la carte des tests pour réviser.' : 'Avance dans le couloir et pousse la porte du bureau qui s’allume.') : showDebrief ? 'Bureau terminé. Ton bilan est disponible.' : guidance[level - 1]}</p>
           <button className="primary" disabled={!ready} onClick={sidebarButton.action}>{sidebarButton.label}</button>
         </section>
@@ -382,10 +384,16 @@ export default function GardeGame() {
           </div>
           <div className={styles.drawing}>
             {passage && <div key={passage} className={styles.passage} aria-hidden="true" onAnimationEnd={event => { if (event.target === event.currentTarget) setPassage(null); }}>
-              <div className={styles.doorFrame}>
-                <span className={`${styles.leaf} ${styles.leafLeft}`}><i/></span>
-                <span className={`${styles.leaf} ${styles.leafRight}`}><i/></span>
-                <b className={styles.doorPlate}>{levels[passage - 1].decor}<small>{passage === 6 ? 'Bonus · nuit de garde' : `Bureau ${passage}`} · {levels[passage - 1].time}</small></b>
+              <div className={styles.passWall} style={{ '--service': serviceColors[(passage - 1) % 5] } as React.CSSProperties}>
+                <div className={styles.passPlaque}>
+                  <svg viewBox="-14 -14 28 28" width="34" height="34" aria-hidden="true"><Pictogram index={(passage - 1) % 5} color={serviceColors[(passage - 1) % 5]}/></svg>
+                  <span><b>{plaques[(passage - 1) % 5]}</b><small>Bureau {passage} · {levels[passage - 1].time}</small></span>
+                </div>
+                <div className={styles.passFrame}>
+                  <div className={styles.passRoom}/>
+                  <div className={styles.passLeaf}><span className={styles.passStripe}/><span className={styles.passGlass}/><span className={styles.passPush}/><span className={styles.passKick}/></div>
+                </div>
+                <div className={styles.passRail}/>
               </div>
             </div>}
             {mapOpen ? <div className={styles.printMap}><h2 className={styles.printTitle}>UE3 · Carte des tests · formaScience</h2><TestMap unlocked={unlocked} fresh={play?.fresh}/></div>
@@ -402,7 +410,7 @@ export default function GardeGame() {
                   <div className={styles.sheet}>
                     <PaperClip/>
                     <header className={styles.sheetHead}><span>CHU de FormaScience</span><span>{room === 6 && night ? `Garde · dossier ${night.index + 1}/${night.queue.length}` : `Bureau ${room}`}</span></header>
-                    <p className={styles.requester}>Demande de {researchers[person].name}, {researchers[person].role.toLowerCase()}</p>
+                    <p className={styles.requester}>Demande de {researchers[person].name}, {researchers[person].role.toLowerCase()}{play.retry && <b className={styles.redoTag}>À reprendre</b>}</p>
                     {dossier.pair && room <= 5 && <span className={styles.pair}>Dossier jumeau</span>}
                     <div className={styles.sheetBody}>
                     <p className={styles.protocol}>{renderText()}</p>
@@ -426,6 +434,7 @@ export default function GardeGame() {
                   <span className={styles.folderTab}>{next ? `Protocole n° ${dossiers.indexOf(next) + 1}` : room === 6 ? 'Nuit de garde' : 'Bureau terminé'}</span>
                   <span className={styles.flap}>
                     <span className={styles.flapSticker}><small>CHU de FormaScience</small><strong>{next ? `Protocole n° ${dossiers.indexOf(next) + 1}` : room === 6 ? `${nightSize} dossiers` : 'Bureau terminé'}</strong><small>{next ? `Demande de ${researchers[next.researcher].name}` : room === 6 ? `${bossMinutes} minutes` : ''}</small></span>
+                    {nextRetry && <span className={styles.redoStamp}>À reprendre</span>}
                     {idle && <span className={styles.closedLabel}>{room === 6 ? 'Commencer la nuit de garde' : 'Ouvrir le dossier'}</span>}
                   </span>
                 </button>}
@@ -437,11 +446,12 @@ export default function GardeGame() {
       </div>
 
       {idle && <section className="quiz-panel quiz-dialog" aria-labelledby="garde-panel">
-        <div className="dialog-head"><div className="eyebrow">{room === 6 ? 'Bonus · salle de garde' : `Bureau ${room} · Nouveau dossier · Protocole n° ${dossiers.indexOf(next!) + 1}`}</div></div>
-        <h2 id="garde-panel" ref={panelHeading} tabIndex={-1}>{room === 6 ? 'La nuit de garde commence' : 'Un dossier t’attend sur le bureau'}</h2>
+        <div className="dialog-head"><div className="eyebrow">{room === 6 ? 'Bonus · salle de garde' : `Bureau ${room} · ${nextRetry ? 'Dossier à reprendre' : 'Nouveau dossier'} · Protocole n° ${dossiers.indexOf(next!) + 1}`}</div></div>
+        <h2 id="garde-panel" ref={panelHeading} tabIndex={-1}>{room === 6 ? 'La nuit de garde commence' : nextRetry ? 'Un dossier revient : à reprendre' : 'Un dossier t’attend sur le bureau'}</h2>
         <p className={styles.panelText}>{room === 6
           ? `${nightSize} dossiers tirés au hasard parmi les pièges des annales, en ${bossMinutes} minutes. C’est un entraînement : pas de stéthoscope en jeu, mais ton record est gardé.`
-          : `${researchers[next!.researcher].name}, ${researchers[next!.researcher].role.toLowerCase()}, vient de déposer un nouveau dossier : le protocole n° ${dossiers.indexOf(next!) + 1}. Lis-le, surligne les indices, puis franchis les étapes une à une jusqu’au bon test.`}</p>
+          : `${researchers[next!.researcher].name}, ${researchers[next!.researcher].role.toLowerCase()}, ${nextRetry ? 'revient avec' : 'vient de déposer un nouveau dossier :'} le protocole n° ${dossiers.indexOf(next!) + 1}. Lis-le, surligne les indices, puis franchis les étapes une à une jusqu’au bon test.`}</p>
+        {room <= 5 && nextRetry && <p className={styles.redoBanner}><b>Dossier à reprendre : même piège, nouveau contexte.</b> Tu avais eu besoin du corrigé du Relecteur 2 sur ce protocole. Il revient avec un autre habillage clinique : c’est ta chance de gagner son stéthoscope.</p>}
         {room <= 5 && <p className={styles.stake}><Stethoscope size={20}/><span><b>Ce dossier rapporte 1 stéthoscope</b> s’il est réussi sans corrigé. Déjà gagnés dans ce bureau : {earnedByLevel[room - 1]} / 4.</span></p>}
         <button className="primary" type="button" disabled={!ready} onClick={() => room === 6 ? startNight() : openDossier(next!)}>{room === 6 ? `Commencer la nuit (${bossMinutes} min)` : 'Ouvrir le dossier'} →</button>
       </section>}
@@ -519,7 +529,7 @@ export default function GardeGame() {
           </div>
           {rescued && (play.rescue === rescue.truth
             ? <p className={styles.rescueOk}><b>Bien vu, c’est {rescue.truth ? 'vrai' : 'faux'} !</b> {rescue.door.why}</p>
-            : <p className={styles.rescueKo}><b>Raté, c’est {rescue.truth ? 'vrai' : 'faux'}.</b> {rescue.door.why} Ce dossier reviendra un peu plus tard, avec un autre habillage clinique, pour retenter le stéthoscope.</p>)}
+            : <p className={styles.rescueKo}><b>Raté, c’est {rescue.truth ? 'vrai' : 'faux'}.</b> {rescue.door.why} Ce dossier reviendra dans ce bureau après un ou deux autres dossiers, marqué « À reprendre », avec un autre habillage clinique : tu pourras retenter son stéthoscope.</p>)}
         </section>}
         {room === 6 && night && <p className={styles.note}>{night.validated} dossier{night.validated > 1 ? 's' : ''} validé{night.validated > 1 ? 's' : ''} cette nuit.</p>}
         {dossier.trap && <div className={styles.trap}><strong>Piège travaillé{dossier.source ? ` · ${dossier.source}` : ''}</strong><p>{dossier.trap}</p></div>}
