@@ -1,8 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Stethoscope } from './quiz';
 import styles from './game-objective.module.css';
 
-export function GameObjective({ onClose }: { onClose?: () => void } = {}) {
+export function GameObjective({ onClose, missions = 5, missionLabel = 'Missions', total = 20, goal, rule }: {
+  onClose?: () => void; missions?: number; missionLabel?: string; total?: number; goal?: string; rule?: ReactNode;
+} = {}) {
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -15,19 +17,19 @@ export function GameObjective({ onClose }: { onClose?: () => void } = {}) {
       <button className={styles.close} aria-label="Fermer les règles du jeu">×</button>
       <header className={styles.header}>
         <h2 id="game-objective-title">Ton objectif</h2>
-        <p>Accomplis les 5 missions et récolte les 20 stéthoscopes pour gagner la partie.</p>
+        <p>{goal ?? `Accomplis les ${missions} missions et récolte les ${total} stéthoscopes pour gagner la partie.`}</p>
       </header>
       <div className={styles.stats}>
         <div className={styles.stat}>
-          <strong>05</strong>
-          <span>Missions</span>
+          <strong>{String(missions).padStart(2, '0')}</strong>
+          <span>{missionLabel}</span>
         </div>
         <div className={styles.stat}>
-          <strong><Stethoscope size={23}/> 20</strong>
+          <strong><Stethoscope size={23}/> {total}</strong>
           <span>Stéthoscopes</span>
         </div>
       </div>
-      <p className={styles.rule}>Chaque mission comporte plusieurs défis. Chaque défi réussi te rapporte <strong>1 stéthoscope</strong> et débloque le suivant.</p>
+      <p className={styles.rule}>{rule ?? <>Chaque mission comporte plusieurs défis. Chaque défi réussi te rapporte <strong>1 stéthoscope</strong> et débloque le suivant.</>}</p>
       <button className={styles.play} autoFocus>C’est parti ! <span aria-hidden="true">→</span></button>
     </form>
   </dialog>;
