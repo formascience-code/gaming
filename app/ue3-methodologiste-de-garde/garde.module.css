@@ -678,3 +678,5 @@
 .deskTop { padding-top: 0; justify-content: flex-end; padding-right: clamp(12px, 5%, 56px); }
 @media (max-width: 700px) { .visitor { margin-bottom: 0; } .deskTop { padding-right: 0; } }
 .folderTab { left: auto; right: 22px; }
+.doorAuto span { background: #ece7dc; border-color: #cfc6b4; color: #8a7f6c; }
+.stamp.stampAuto { opacity: .55; animation: none; }

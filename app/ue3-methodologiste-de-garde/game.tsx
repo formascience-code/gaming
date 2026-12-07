@@ -12,7 +12,22 @@ import { readGarde, saveGarde, type GardeSave } from './progress';
 import { Corridor, Desk, Highlighters, PaperClip, Researcher, TestMap, mapLeafCount, type DoorState, type Mood } from './visual';
 import styles from './garde.module.css';
 
-type Result = 'ok' | 'ko';
+type Result = 'ok' | 'ko' | 'auto';
+
+// Étapes évidentes dans un bureau (même réponse pour ses 4 dossiers) : déjà tamponnées à l’ouverture.
+const autoKinds = ['but', 'param', 'compare'];
+function autoCount(dossier: Dossier) {
+  if (dossier.level > 5) return 0;
+  const peers = dossiers.filter(item => item.level === dossier.level);
+  let count = 0;
+  for (const door of dossier.doors) {
+    if (!autoKinds.includes(door.kind)) break;
+    const same = peers.every(item => item.doors.some(other => other.kind === door.kind && other.answer === door.answer));
+    if (!same) break;
+    count += 1;
+  }
+  return count;
+}
 type Play = {
   id: string; twin: boolean; phase: 'read' | 'door' | 'verdict'; door: number;
   found: number[]; revealed: boolean; picked: number | null; first: number | null; wrong: number | null; results: Result[];
@@ -180,7 +195,7 @@ export default function GardeGame() {
     }
     const resultsSoFar: Result[] = [...play.results, play.wrong === null ? 'ok' : 'ko'];
     if (play.door + 1 < dossier.doors.length) {
-      setPlay({ ...play, door: play.door + 1, picked: null, first: null, wrong: null, results: resultsSoFar, flash: doorStamp(door) });
+      setPlay({ ...play, door: play.door + 1, picked: null, first: null, wrong: null, results: resultsSoFar, flash: `✓ Étape ${play.door + 1} validée : tampon « ${doorStamp(door)} » apposé sur le dossier. Place à l’étape ${play.door + 2}.` });
       return;
     }
     const clean = !resultsSoFar.includes('ko');
@@ -289,7 +304,7 @@ export default function GardeGame() {
   const doorTrack = dossier && <ol className={styles.doorTrack} aria-label="Étapes du dossier">
     {dossier.doors.map((door, index) => {
       const result = play!.results[index];
-      const state = result === 'ko' ? styles.doorKo : result ? styles.doorOk : index === play!.door && play!.phase === 'door' ? styles.doorCurrent : '';
+      const state = result === 'ko' ? styles.doorKo : result === 'auto' ? styles.doorAuto : result ? styles.doorOk : index === play!.door && play!.phase === 'door' ? styles.doorCurrent : '';
       return <li key={index} className={state} title={doorQuestion(door)}><span>{result === 'ko' ? '✗' : result ? '✓' : index + 1}</span></li>;
     })}
   </ol>;
@@ -397,7 +412,7 @@ export default function GardeGame() {
                         const final = index === dossier.doors.length - 1;
                         return <div key={index} className={`${styles.slot} ${final ? styles.slotFinal : ''} ${index === play.results.length && play.phase === 'door' ? styles.slotNow : ''}`}>
                           <small>{final ? 'Test retenu' : `Étape ${index + 1}`}</small>
-                          {result ? <span className={`${styles.stamp} ${result === 'ko' ? styles.stampKo : ''} ${final ? styles.stampFinal : ''}`}
+                          {result ? <span className={`${styles.stamp} ${result === 'ko' ? styles.stampKo : ''} ${result === 'auto' ? styles.stampAuto : ''} ${final ? styles.stampFinal : ''}`}
                             style={{ '--tilt': `${((index * 37) % 7) - 3}deg` } as React.CSSProperties}>{doorStamp(door)}</span> : <i aria-hidden="true"/>}
                         </div>;
                       })}
@@ -444,7 +459,12 @@ export default function GardeGame() {
           {!allFound && <button className="control" type="button" onClick={() => setPlay({ ...play, revealed: true })}>Révéler les indices</button>}
         </div>
         {stake}
-        <button className="primary" type="button" disabled={!allFound} onClick={() => setPlay({ ...play, phase: 'door' })}>Passer à l’étape 1 →</button>
+        <button className="primary" type="button" disabled={!allFound} onClick={() => {
+          const skip = autoCount(dossier);
+          const given = dossier.doors.slice(0, skip).map(door => `« ${doorStamp(door)} »`).join(' et ');
+          setPlay({ ...play, phase: 'door', door: skip, results: Array(skip).fill('auto'),
+            flash: skip ? `Dans ce bureau, ${skip > 1 ? `les étapes 1 ${skip === 2 ? 'et' : 'à'} ${skip} sont toujours les mêmes : elles sont déjà tamponnées` : 'l’étape 1 est toujours la même : elle est déjà tamponnée'} (${given}). Tu commences à l’étape ${skip + 1}.` : null });
+        }}>Passer à l’étape {autoCount(dossier) + 1} →</button>
       </section>}
 
       {play && dossier && play.phase === 'door' && (() => {
@@ -454,7 +474,7 @@ export default function GardeGame() {
         return <section className="quiz-panel quiz-dialog" aria-labelledby="garde-panel">
           <div className="dialog-head"><div className="eyebrow">{room === 6 ? 'Nuit de garde' : `Bureau ${room}`} · Étape {play.door + 1} sur {dossier.doors.length}</div></div>
           {doorTrack}
-          {play.flash && play.first === null && !reviewing && <p key={play.door} className={styles.flash} role="status">✓ Étape {play.door} validée : tampon « {play.flash} » apposé sur le dossier. Place à l’étape {play.door + 1}.</p>}
+          {play.flash && play.first === null && !reviewing && <p key={play.door} className={styles.flash} role="status">{play.flash}</p>}
           <h2 id="garde-panel" ref={panelHeading} tabIndex={-1}>{doorQuestion(door)}</h2>
           <form onSubmit={event => { event.preventDefault(); stamp(); }}>
             <fieldset disabled={reviewing} aria-label="Propositions">
