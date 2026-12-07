@@ -1,49 +1,13 @@
 import type { ReactNode } from 'react';
 import { bonusTotal, levels, researchers, type MapNode } from './dossiers';
 import styles from './garde.module.css';
+import { TeacherPortrait } from '../teachers';
 
 export type Mood = 'neutral' | 'puzzled' | 'relieved';
 
 export function Researcher({ index, mood }: { index: number; mood: Mood }) {
   const person = researchers[index % researchers.length];
-  const { skin, hair } = person; const style: string = person.style;
-  const shade = '#00000022';
-  const fringe = 'M54 70C58 50 76 44 92 47C102 50 108 60 107 72C96 62 80 58 66 62C60 64 56 67 54 70Z';
-  const brows = mood === 'puzzled' ? ['M64 69Q70 64 76 70', 'M84 72Q90 72 96 69'] : mood === 'relieved' ? ['M64 71Q70 67 76 70', 'M84 70Q90 67 96 71'] : ['M64 72Q70 69 76 72', 'M84 72Q90 69 96 72'];
-  const mouth = mood === 'puzzled' ? 'M72 97Q76 93 80 96T88 95' : mood === 'relieved' ? 'M70 92Q80 103 90 92' : 'M73 95Q80 98 87 95';
-  return <svg className={styles.portrait} viewBox="0 0 160 180" role="img" aria-label={`${person.name}, ${person.role}`}>
-    <circle cx="80" cy="86" r="78" fill="#efe5d2"/>
-    <clipPath id={`portrait-${index}`}><circle cx="80" cy="86" r="78"/></clipPath>
-    <g clipPath={`url(#portrait-${index})`} strokeLinejoin="round">
-      {style === 'long' && <path d="M48 80C44 46 66 36 82 37C102 37 118 50 113 82L118 134C104 138 98 126 100 112H60C62 126 56 138 42 134Z" fill={hair}/>}
-      {style === 'bob' && <path d="M48 80C44 46 66 36 82 37C102 37 118 50 113 82L114 108C104 112 100 104 102 92H58C60 104 56 112 46 108Z" fill={hair}/>}
-      {style === 'bun' && <circle cx="80" cy="40" r="12" fill={hair}/>}
-      <path d="M14 182C18 142 48 124 80 122C112 124 142 142 146 182Z" fill="#fbfaf5" stroke="#9a9588" strokeWidth="1.6"/>
-      <path d="M69 125L80 147L91 125Z" fill={index % 2 ? '#3f6e73' : '#563562'}/>
-      <path d="M80 147L66 128L60 176M80 147L94 128L100 176" fill="none" stroke="#c4bfb1" strokeWidth="1.6"/>
-      <rect x="70" y="98" width="20" height="28" rx="6" fill={skin}/>
-      <rect x="70" y="98" width="20" height="10" fill={shade}/>
-      <ellipse cx="54" cy="82" rx="5" ry="7" fill={skin}/>
-      <ellipse cx="106" cy="82" rx="5" ry="7" fill={skin}/>
-      <ellipse cx="80" cy="78" rx="26" ry="31" fill={skin}/>
-      {style === 'short' && <path d="M53 76C50 48 66 40 82 41C100 41 111 52 107 76C104 64 98 58 88 56C76 60 62 60 56 66Z" fill={hair}/>}
-      {(style === 'bob' || style === 'long') && <path d={fringe} fill={hair}/>}
-      {style === 'bun' && <path d="M53 74C52 52 66 44 82 44C99 44 110 54 107 74C100 60 88 56 76 57C66 58 58 64 53 74Z" fill={hair}/>}
-      {style === 'bald' && <path d="M52 84C50 70 53 62 58 58L60 84ZM108 84C110 70 107 62 102 58L100 84Z" fill={hair}/>}
-      <g fill="none" stroke="#3b2a22" strokeWidth="2.2" strokeLinecap="round">
-        <path d={brows[0]}/><path d={brows[1]}/>
-      </g>
-      <circle cx="70" cy="80" r="2.6" fill="#2b2622"/><circle cx="90" cy="80" r="2.6" fill="#2b2622"/>
-      {mood === 'relieved' && <g fill="#e48b7c" opacity=".35"><circle cx="64" cy="91" r="5"/><circle cx="96" cy="91" r="5"/></g>}
-      <path d="M80 82Q77 89 81 90" fill="none" stroke="#00000035" strokeWidth="1.6" strokeLinecap="round"/>
-      <path d={mouth} fill="none" stroke="#7a3d33" strokeWidth="2.2" strokeLinecap="round"/>
-      {person.glasses && <g fill="none" stroke="#3a3a3a" strokeWidth="1.8"><rect x="61" y="73" width="17" height="13" rx="5"/><rect x="82" y="73" width="17" height="13" rx="5"/><path d="M78 79H82"/></g>}
-      <path d="M63 124C60 146 70 158 80 158C90 158 100 146 97 124" fill="none" stroke="#9e3326" strokeWidth="3.2" strokeLinecap="round"/>
-      <circle cx="80" cy="160" r="5.5" fill="#d9dcdf" stroke="#6b7075" strokeWidth="1.6"/>
-      <rect x="104" y="146" width="24" height="13" rx="2.5" fill="#fff" stroke="#b9b3a3"/>
-      <rect x="107" y="149" width="9" height="2.4" rx="1" fill="#c2a05a"/><rect x="107" y="153" width="17" height="2" rx="1" fill="#d5d0c4"/>
-    </g>
-  </svg>;
+  return <TeacherPortrait id={person.teacher} mood={mood} outfit="hospital" className={styles.portrait} label={`${person.name}, ${person.role}`}/>;
 }
 
 const walls = ['#e9e1d0', '#dfe9e5', '#dfe4ec', '#ece2df', '#eee3cf', '#2e3644'];
