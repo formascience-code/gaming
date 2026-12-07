@@ -24,6 +24,10 @@ export function Chemist({ index, mood }: { index: number; mood: Mood }) {
       {style === 'long' && <path d="M48 80C44 46 66 36 82 37C102 37 118 50 113 82L118 134C104 138 98 126 100 112H60C62 126 56 138 42 134Z" fill={hair}/>}
       {style === 'bob' && <path d="M48 80C44 46 66 36 82 37C102 37 118 50 113 82L114 108C104 112 100 104 102 92H58C60 104 56 112 46 108Z" fill={hair}/>}
       {style === 'bun' && <circle cx="80" cy="40" r="12" fill={hair}/>}
+      {style === 'curly' && <g fill={hair}>
+        {[[80, 34, 16], [62, 40, 14], [98, 40, 14], [50, 56, 13], [110, 56, 13], [46, 74, 11], [114, 74, 11], [48, 92, 9], [112, 92, 9], [70, 30, 11], [90, 30, 11]].map(([cx, cy, r]) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r}/>)}
+        {[[66, 36], [94, 36], [54, 52], [106, 52], [80, 28]].map(([cx, cy]) => <path key={`h${cx}`} d={`M${cx - 5} ${cy}q5 -6 10 0`} fill="none" stroke="#8a6446" strokeWidth="1.8" strokeLinecap="round"/>)}
+      </g>}
       {/* blouse de laboratoire */}
       <path d="M14 182C18 142 48 124 80 122C112 124 142 142 146 182Z" fill="#fbfbf8" stroke="#a3a8a4" strokeWidth="1.6"/>
       <path d="M68 124L80 150L92 124Z" fill={shirt}/>
@@ -36,13 +40,22 @@ export function Chemist({ index, mood }: { index: number; mood: Mood }) {
       {style === 'short' && <path d="M53 76C50 48 66 40 82 41C100 41 111 52 107 76C104 64 98 58 88 56C76 60 62 60 56 66Z" fill={hair}/>}
       {(style === 'bob' || style === 'long') && <path d={fringe} fill={hair}/>}
       {style === 'bun' && <path d="M53 74C52 52 66 44 82 44C99 44 110 54 107 74C100 60 88 56 76 57C66 58 58 64 53 74Z" fill={hair}/>}
+      {style === 'curly' && <g fill={hair}>
+        {[[56, 66, 7], [62, 56, 8], [72, 50, 8], [84, 49, 8], [95, 53, 8], [103, 62, 7], [52, 78, 5], [108, 76, 5]].map(([cx, cy, r]) => <circle key={`f${cx}`} cx={cx} cy={cy} r={r}/>)}
+        <path d="M50 84Q46 96 52 104" fill="none" stroke={hair} strokeWidth="3" strokeLinecap="round"/><path d="M110 84Q114 96 108 104" fill="none" stroke={hair} strokeWidth="3" strokeLinecap="round"/>
+      </g>}
       {style === 'bald' && <path d="M52 84C50 70 53 62 58 58L60 84ZM108 84C110 70 107 62 102 58L100 84Z" fill={hair}/>}
       <g fill="none" stroke="#3b2a22" strokeWidth="2.2" strokeLinecap="round"><path d={brows[0]}/><path d={brows[1]}/></g>
       <circle cx="70" cy="80" r="2.6" fill="#2b2622"/><circle cx="90" cy="80" r="2.6" fill="#2b2622"/>
       {mood === 'relieved' && <g fill="#e48b7c" opacity=".35"><circle cx="64" cy="91" r="5"/><circle cx="96" cy="91" r="5"/></g>}
       <path d="M80 82Q77 89 81 90" fill="none" stroke="#00000035" strokeWidth="1.6" strokeLinecap="round"/>
-      <path d={mouth} fill="none" stroke="#7a3d33" strokeWidth="2.2" strokeLinecap="round"/>
-      {person.glasses
+      {person.smile && mood !== 'puzzled'
+        ? <g><path d="M69 91Q80 106 91 91Z" fill="#7a3d33"/><path d="M71 92H89Q88 96 80 96Q72 96 71 92Z" fill="#fff"/></g>
+        : <path d={mouth} fill="none" stroke="#7a3d33" strokeWidth="2.2" strokeLinecap="round"/>}
+      {person.hoops && <g fill="none" stroke="#b9bec3" strokeWidth="1.8"><circle cx="54" cy="93" r="4"/><circle cx="106" cy="93" r="4"/></g>}
+      {person.frame
+        ? <g fill="#ffffff22" stroke={person.frame} strokeWidth="2.2"><circle cx="70" cy="80" r="9"/><circle cx="90" cy="80" r="9"/><path d="M79 79Q80 77 81 79M61 78L55 76M99 78L105 76" fill="none"/></g>
+        : person.glasses
         ? <g fill="none" stroke="#3a3a3a" strokeWidth="1.8"><rect x="61" y="73" width="17" height="13" rx="5"/><rect x="82" y="73" width="17" height="13" rx="5"/><path d="M78 79H82"/></g>
         : <g>{/* lunettes de protection relevées sur le front */}
           <path d="M53 58Q80 50 107 58" fill="none" stroke="#4a6670" strokeWidth="3"/>
