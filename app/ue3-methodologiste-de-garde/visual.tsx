@@ -251,52 +251,119 @@ export function TestMap({ unlocked, fresh }: { unlocked: Set<MapNode>; fresh?: M
 }
 
 export type DoorState = 'done' | 'current' | 'open' | 'locked';
-const plaques = ['Recherche clinique', 'Laboratoire', 'Imagerie', 'Oncologie', 'Bibliothèque', 'Salle de garde'];
+const plaques = ['Recherche clinique', 'Laboratoire', 'Imagerie', 'Oncologie', 'Bibliothèque'];
+const serviceColors = ['#3f8f8a', '#4a78b5', '#7a5aa6', '#c27a3a', '#5e8f4a'];
+
+function Pictogram({ index, color }: { index: number; color: string }) {
+  const stroke = { fill: 'none', stroke: '#fff', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  return <g>
+    <circle r="13" fill={color}/>
+    {index === 0 && <><rect x="-5.5" y="-6.5" width="11" height="14" rx="1.5" {...stroke}/><path d="M-3 -2H3M-3 1.5H3M-3 5H1" {...stroke} strokeWidth={1.5}/></>}
+    {index === 1 && <path d="M-3 -7V-1L-7 6H7L3 -1V-7M-4.5 -7H4.5" {...stroke}/>}
+    {index === 2 && <><rect x="-7" y="-6" width="14" height="10" rx="1.5" {...stroke}/><path d="M-3 7H3M0 4V7" {...stroke}/></>}
+    {index === 3 && <path d="M0 -7C-4 -7 -4 -1 0 2L4 7M0 -7C4 -7 4 -1 0 2L-4 7" {...stroke}/>}
+    {index === 4 && <path d="M0 -4C-3 -6 -6 -6 -7 -5V6C-6 5 -3 5 0 7C3 5 6 5 7 6V-5C6 -6 3 -6 0 -4ZM0 -4V7" {...stroke} strokeWidth={1.6}/>}
+  </g>;
+}
 
 export function Corridor({ states, earned, onEnter }: { states: DoorState[]; earned: number[]; onEnter: (level: number) => void }) {
-  return <svg className={styles.corridor} viewBox="0 0 1100 620" role="group" aria-label="Couloir du CHU de FormaScience, avec les portes des 5 bureaux">
-    <rect width="1100" height="62" fill="#e6e1d5"/>
-    {[50, 270, 490, 710, 930].map(x => <g key={x}><rect x={x} y="18" width="120" height="16" rx="4" fill="#fff8e1"/><rect x={x - 10} y="34" width="140" height="5" fill="#00000010"/></g>)}
-    <rect y="62" width="1100" height="410" fill="#e4ece7"/>
-    <rect y="380" width="1100" height="92" fill="#c8d6cf"/>
-    <rect y="366" width="1100" height="10" rx="5" fill="#a88650"/>
-    <rect y="470" width="1100" height="150" fill="#d6dbd4"/>
-    {[500, 540, 590].map(y => <path key={y} d={`M0 ${y}H1100`} stroke="#c6ccc4" strokeWidth="2"/>)}
-    <path d="M60 490H1040M200 560H900" stroke="#ffffff90" strokeWidth="6" strokeLinecap="round"/>
-    {[155, 325, 495, 665, 835].map((x, i) => i % 2 === 0
-      ? <g key={x} transform={`translate(${x} 400)`}><path d="M-14 70L-10 40H10L14 70Z" fill="#a3372a"/><path d="M0 40C-24 20-16 0 0 -6C16 0 24 20 0 40Z" fill="#687e61"/><path d="M0 40C-10 18 -4 6 0 0M0 40C10 22 6 8 2 4" stroke="#8da183" strokeWidth="2" fill="none"/></g>
-      : <g key={x} transform={`translate(${x - 26} 418)`}><rect width="52" height="8" rx="3" fill="#3f6e73"/><rect y="-26" width="8" height="34" rx="3" fill="#3f6e73"/><path d="M6 8V40M46 8V40" stroke="#2b3742" strokeWidth="3"/></g>)}
+  const gap = 214;
+  const left = (1100 - ((states.length - 1) * gap + 130)) / 2;
+  return <svg className={styles.corridor} viewBox="0 0 1100 760" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Couloir du CHU de FormaScience, avec les portes des 5 bureaux">
+    <defs>
+      <linearGradient id="corrWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f8f3e8"/><stop offset="1" stopColor="#efe7d6"/></linearGradient>
+      <linearGradient id="corrFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#dfe4dc"/><stop offset="1" stopColor="#eef0ea"/></linearGradient>
+      <radialGradient id="corrLight" cx="50%" cy="0%" r="70%"><stop offset="0" stopColor="#fff3cf" stopOpacity=".9"/><stop offset="1" stopColor="#fff3cf" stopOpacity="0"/></radialGradient>
+      <linearGradient id="corrGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff6dc"/><stop offset="1" stopColor="#f3d99c"/></linearGradient>
+    </defs>
+    {/* plafond */}
+    <rect width="1100" height="70" fill="#ece6da"/>
+    {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => <path key={i} d={`M${i * 110} 0V70`} stroke="#ddd5c5" strokeWidth="1.5"/>)}
+    <path d="M0 35H1100" stroke="#ddd5c5" strokeWidth="1.5"/>
+    {/* murs */}
+    <rect y="70" width="1100" height="358" fill="url(#corrWall)"/>
+    <rect y="70" width="1100" height="8" fill="#e2d9c6"/>
+    <rect y="428" width="1100" height="136" fill="#cfe3dc"/>
+    <rect y="556" width="1100" height="8" fill="#a9c8bd"/>
+    {states.map((_, i) => <g key={i}><rect x={left + i * gap + 10} y="14" width="110" height="16" rx="4" fill="#fff8de"/><ellipse cx={left + i * gap + 65} cy="78" rx="150" ry="150" fill="url(#corrLight)"/></g>)}
+    {/* panneau directionnel suspendu */}
+    <path d="M500 70V92M600 70V92" stroke="#b9b1a2" strokeWidth="2"/>
+    <g transform="translate(410 92)">
+      <rect width="280" height="40" rx="6" fill="#ffffff" stroke="#cfc6b4"/>
+      <rect width="8" height="40" rx="3" fill="#3f8f8a"/>
+      <g transform="translate(30 20)"><rect x="-9" y="-3" width="18" height="6" fill="#3f8f8a"/><rect x="-3" y="-9" width="6" height="18" fill="#3f8f8a"/></g>
+      <text x="152" y="26" textAnchor="middle" fontSize="15" fontWeight="700" fill="#2b4a47">Méthodologie · bureaux 1 à 5</text>
+    </g>
+    {/* main courante */}
+    <rect y="420" width="1100" height="10" rx="5" fill="#c39a63"/>
+    <rect y="429" width="1100" height="3" fill="#00000014"/>
+    {/* sol */}
+    <rect y="564" width="1100" height="196" fill="url(#corrFloor)"/>
+    {[600, 650, 715].map(y => <path key={y} d={`M0 ${y}H1100`} stroke="#d3d9d0" strokeWidth="1.5"/>)}
+    <path d="M0 700H1100" stroke="#8fc3b5" strokeWidth="6"/>
+    {/* chariot à gauche */}
+    <g transform="translate(6 470) scale(.8)">
+      <rect x="0" y="0" width="56" height="86" rx="5" fill="#e9eef2" stroke="#b7c1c8"/>
+      {[8, 34, 60].map(y => <g key={y}><rect x="5" y={y} width="46" height="20" rx="3" fill="#fff" stroke="#c8d0d6"/><rect x="22" y={y + 8} width="12" height="3" rx="1.5" fill="#9aa6ae"/></g>)}
+      <rect x="-2" y="-6" width="60" height="7" rx="3" fill="#b7c1c8"/>
+      <circle cx="10" cy="94" r="6" fill="#55606a"/><circle cx="46" cy="94" r="6" fill="#55606a"/>
+      <rect x="14" y="-22" width="12" height="16" rx="2" fill="#c9e3f2"/><rect x="30" y="-18" width="14" height="12" rx="2" fill="#f4d6d6"/>
+    </g>
+    {/* décor entre les portes */}
+    {states.slice(0, -1).map((_, i) => {
+      const cx = left + i * gap + 130 + (gap - 130) / 2;
+      return <g key={i} transform={`translate(${cx} 0)`}>
+        {i === 0 && <g><rect x="-20" y="240" width="40" height="60" rx="3" fill="#fff" stroke="#cfc6b4"/><rect x="-20" y="240" width="40" height="10" rx="3" fill="#4a9fd0"/>
+          <path d="M-8 266C-11 274-6 284 0 286C6 284 11 274 8 266L3 271V259M-3 271V259" fill="none" stroke="#4a9fd0" strokeWidth="2.5" strokeLinecap="round"/>
+          <rect x="-8" y="350" width="16" height="30" rx="4" fill="#f1f3f5" stroke="#b7c1c8"/><rect x="-3" y="380" width="6" height="6" fill="#9aa6ae"/></g>}
+        {i === 1 && <g><path d="M-14 560L-11 520H11L14 560Z" fill="#c9875a"/><path d="M0 520C-24 500-20 474-4 462C-2 482 0 500 0 520ZM0 520C22 500 24 478 8 458C4 480 2 500 0 520Z" fill="#7aa86c"/></g>}
+        {i === 2 && <g><circle cy="270" r="20" fill="#fff" stroke="#9aa6ae" strokeWidth="3"/><path d="M0 270V258M0 270L8 275" stroke="#2b3742" strokeWidth="2.5" strokeLinecap="round"/>
+          <g transform="translate(0 500)"><rect x="-21" y="0" width="42" height="9" rx="3" fill="#3f8f8a"/><rect x="-21" y="-26" width="19" height="28" rx="4" fill="#4fa59f"/><rect x="2" y="-26" width="19" height="28" rx="4" fill="#4fa59f"/><path d="M-16 9V56M16 9V56" stroke="#55606a" strokeWidth="3"/></g></g>}
+        {i === 3 && <g><g transform="scale(.78 1) translate(0 0)"><rect x="-28" y="236" width="56" height="78" rx="3" fill="#c9a06b"/><rect x="-24" y="240" width="48" height="70" fill="#e7d1ad"/>
+          <rect x="-20" y="246" width="18" height="22" fill="#fff" transform="rotate(-4 -11 257)"/><rect x="2" y="250" width="18" height="16" fill="#fde8a8"/><rect x="-16" y="278" width="30" height="24" fill="#fff" transform="rotate(3 -1 290)"/>
+          <circle cx="-11" cy="247" r="2" fill="#a3372a"/><circle cx="11" cy="251" r="2" fill="#3f6e73"/></g></g>}
+      </g>;
+    })}
     {states.map((state, index) => {
-      const x = (1100 - (states.length * 170 - 50)) / 2 + index * 170;
-      const boss = index === 5;
+      const x = left + index * gap;
+      const color = serviceColors[index];
       const locked = state === 'locked';
-      const leaf = boss ? (locked ? '#7d6874' : '#5b3346') : locked ? '#b1a593' : state === 'done' ? '#b98a55' : '#c99a5e';
+      const leaf = locked ? '#d2ccbf' : state === 'done' ? '#d6b383' : '#e0bd8a';
       const enter = () => { if (!locked) onEnter(index + 1); };
       return <g key={index} className={locked ? undefined : styles.corridorDoor} role={locked ? undefined : 'button'} tabIndex={locked ? undefined : 0}
-        aria-label={locked ? `${plaques[index]} : verrouillé` : `Entrer : ${levels[index].decor}`} aria-disabled={locked || undefined}
+        aria-label={locked ? `${plaques[index]} : fermé pour l’instant` : `Entrer : ${levels[index].decor}`} aria-disabled={locked || undefined}
         onClick={enter} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); enter(); } }}>
-        {state === 'current' && <rect x={x - 14} y="174" width="148" height="300" rx="8" fill="#ffe3a3" opacity=".55" className={styles.doorGlow}/>}
-        <rect x={x - 6} y="186" width="132" height="288" rx="3" fill="#8f6b43"/>
-        <rect x={x} y="192" width="120" height="280" fill={leaf}/>
-        <rect x={x + 14} y="206" width="92" height="64" rx="3" fill={locked ? '#9eaab3' : boss ? '#26364d' : '#cfe0ea'} stroke="#00000030" strokeWidth="2"/>
-        {!locked && !boss && <path d={`M${x + 20} 262L${x + 46} 214M${x + 40} 266L${x + 70} 212`} stroke="#ffffffa0" strokeWidth="5" strokeLinecap="round"/>}
-        {boss && !locked && <><circle cx={x + 82} cy="226" r="7" fill="#f6e7b8"/><circle cx={x + 79} cy="223" r="6" fill="#26364d"/></>}
-        <rect x={x + 14} y="290" width="92" height="160" rx="3" fill="none" stroke="#00000022" strokeWidth="2"/>
-        <circle cx={x + 102} cy="340" r="6" fill="#e2bd79" stroke="#7a5a34" strokeWidth="2"/>
-        <g transform={`translate(${x - 12} 132)`}>
-          <rect width="144" height="44" rx="5" fill={boss ? '#a3372a' : locked ? '#f2efe8' : '#fffdf6'} stroke={boss ? '#7a2a20' : '#b9ab8f'}/>
-          <text x="72" y="20" textAnchor="middle" fontSize="14" fontWeight="700" fill={boss ? '#fff5d9' : '#2b3742'}>{plaques[index]}</text>
-          <text x="72" y="36" textAnchor="middle" fontSize="11" fill={boss ? '#ffe3c2' : '#5f6b66'}>{boss ? 'Bonus · 3 h' : `Bureau ${index + 1} · ${levels[index].time}`}</text>
+        {state === 'current' && <><rect x={x - 16} y="232" width="162" height="336" rx="10" fill="#ffe3a3" opacity=".6" className={styles.doorGlow}/>
+          <ellipse cx={x + 65} cy="600" rx="110" ry="22" fill="#ffe9b0" opacity=".7"/></>}
+        <ellipse cx={x + 65} cy="590" rx="80" ry="12" fill={locked ? '#00000008' : '#ffffff70'}/>
+        <rect x={x - 8} y="244" width="146" height="320" rx="3" fill="#e4ddcf" stroke="#cbc2b0"/>
+        <rect x={x} y="252" width="130" height="312" fill={leaf}/>
+        <rect x={x + 4} y="252" width="10" height="312" fill={color} opacity={locked ? .35 : .85}/>
+        <rect x={x + 36} y="272" width="58" height="120" rx="4" fill={locked ? '#9ba7ae' : 'url(#corrGlass)'} stroke="#b7aa92" strokeWidth="2"/>
+        {!locked && <path d={`M${x + 44} 380L${x + 70} 284M${x + 60} 384L${x + 86} 290`} stroke="#ffffffaa" strokeWidth="5" strokeLinecap="round"/>}
+        {state === 'done' && <g transform={`translate(${x + 65} 332)`}><circle r="18" fill="#3e7266"/><path d="M-8 0L-2 6L9 -6" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/></g>}
+        <rect x={x + 104} y="400" width="12" height="46" rx="3" fill="#c8ced3" stroke="#a8b0b6"/>
+        <rect x={x + 8} y="526" width="118" height="34" rx="2" fill="#c8ced3" opacity=".8"/>
+        {locked && <g transform={`translate(${x + 65} 448)`}>
+          <path d="M-20 -14L0 -30L20 -14" fill="none" stroke="#8e8577" strokeWidth="1.5"/>
+          <rect x="-34" y="-14" width="68" height="26" rx="4" fill="#fff" stroke="#b4574b" strokeWidth="1.5"/>
+          <text y="4" textAnchor="middle" fontSize="12" fontWeight="700" fill="#a3372a">Bientôt</text>
+        </g>}
+        <g transform={`translate(${x - 12} 186)`}>
+          <rect width="154" height="48" rx="6" fill={locked ? '#f4f1ea' : '#fff'} stroke="#cfc6b4"/>
+          <rect width="154" height="6" rx="3" fill={color} opacity={locked ? .45 : 1}/>
+          <g transform="translate(20 28)" opacity={locked ? .5 : 1}><Pictogram index={index} color={color}/></g>
+          <text x="93" y="25" textAnchor="middle" fontSize="11.5" fontWeight="700" fill={locked ? '#7d8682' : '#2b3742'}>{plaques[index]}</text>
+          <text x="93" y="40" textAnchor="middle" fontSize="10.5" fill="#5f6b66">{`Bureau ${index + 1} · ${levels[index].time}`}</text>
         </g>
-        {locked && <g transform={`translate(${x + 60} 360)`}><rect x="-16" y="-6" width="32" height="26" rx="4" fill="#5f6b66"/><path d="M-9 -6V-14A9 9 0 0 1 9 -14V-6" fill="none" stroke="#5f6b66" strokeWidth="5"/></g>}
-        {!boss && state !== 'locked' && <g transform={`translate(${x + 60} 500)`}>
+        {!locked && <g transform={`translate(${x + 65} 620)`}>
           <rect x="-44" y="-14" width="88" height="28" rx="14" fill={state === 'done' ? '#3e7266' : '#fff0d2'} stroke={state === 'done' ? '#3e7266' : '#d6ad59'}/>
           <g transform="translate(-30 -9) scale(.75)" fill="none" stroke={state === 'done' ? '#fff' : '#9e3326'} strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
             <path d="M4.5 3H3v4.8a5 5 0 0 0 10 0V3h-1.5M8 13v2.8a5.2 5.2 0 0 0 10.4 0V14"/><circle cx="18.4" cy="11.5" r="2.5"/>
           </g>
           <text x="10" y="5" textAnchor="middle" fontSize="13" fontWeight="700" fill={state === 'done' ? '#fff' : '#772c23'}>{state === 'done' ? '✓ ' : ''}{earned[index]}/4</text>
         </g>}
-        {state === 'current' && <g transform={`translate(${x + 60} 548)`}><g className={styles.marker2}>
+        {state === 'current' && <g transform={`translate(${x + 65} 672)`}><g className={styles.marker2}>
           <circle r="22" fill="#fff5d9" stroke="#956f39" strokeWidth="2"/><circle r="11" fill="#3d2248"/><path d="M-6 0H6M0 -6V6" stroke="#fff8eb" strokeWidth="2"/>
           <text y="44" textAnchor="middle" fontSize="13" fontWeight="700" fill="#3d2248">Entrer</text>
         </g></g>}

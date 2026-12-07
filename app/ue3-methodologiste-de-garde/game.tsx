@@ -16,7 +16,7 @@ type Result = 'ok' | 'ko';
 type Play = {
   id: string; twin: boolean; phase: 'read' | 'door' | 'verdict'; door: number;
   found: number[]; revealed: boolean; picked: number | null; first: number | null; wrong: number | null; results: Result[];
-  fresh: MapNode | null; earned: boolean; helped: boolean; flash?: string | null;
+  fresh: MapNode | null; earned: boolean; helped: boolean; flash?: string | null; rescue?: boolean | null;
 };
 
 const empty: GardeSave = { progress: { solved: {}, assistance: {} }, attempts: 0, seen: {}, deferred: {}, turn: 0, mapped: [], best: 0 };
@@ -206,6 +206,37 @@ export default function GardeGame() {
     setPlay({ ...play, phase: 'verdict', picked: null, first: null, wrong: null, results: resultsSoFar, fresh, earned });
   }
 
+  // Question de rattrapage Vrai/Faux : regagner le stéthoscope après un corrigé.
+  function rescueStatement() {
+    if (!dossier || !play) return null;
+    const index = play.results.indexOf('ko');
+    if (index < 0) return null;
+    const door = dossier.doors[index];
+    const options = doorOptions(door);
+    if (options.length < 2) return null;
+    const seed = [...dossier.id].reduce((sum, char) => sum + char.charCodeAt(0), 0) + (save.seen[dossier.id] ?? 0);
+    const truth = seed % 2 === 0;
+    const shown = truth ? door.answer : (door.answer + 1 + (seed % (options.length - 1))) % options.length;
+    return { index, door, truth, text: `Étape ${index + 1}, « ${doorQuestion(door)} » : pour ce protocole, la bonne réponse est « ${options[shown]} ».` };
+  }
+
+  function answerRescue(value: boolean) {
+    const statement = rescueStatement();
+    if (!play || !dossier || !statement || play.rescue !== undefined && play.rescue !== null) return;
+    const right = value === statement.truth;
+    if (right && !solved[dossier.id]) {
+      flyStethoscope();
+      persist(previous => {
+        const deferred = { ...previous.deferred };
+        delete deferred[dossier.id];
+        const value: GardeSave = { ...previous, deferred, progress: { ...previous.progress, solved: { ...previous.progress.solved, [dossier.id]: 'avec aide' } } };
+        if (isLevelDone(dossier.level, value.progress.solved)) value.progress.debrief = dossier.level;
+        return value;
+      });
+    }
+    setPlay({ ...play, rescue: value, earned: right });
+  }
+
   function continueAfterVerdict() {
     setPlay(null);
     if (room === 6 && night) {
@@ -228,13 +259,13 @@ export default function GardeGame() {
   const person = dossier ? (play!.twin ? (dossier.researcher + 4) % researchers.length : dossier.researcher)
     : (next ?? nightNext ?? levelDossiers(room)[0])?.researcher ?? 0;
   const errors = play?.results.includes('ko');
-  const mood: Mood = !play ? 'neutral' : play.phase === 'verdict' ? (errors ? 'puzzled' : 'relieved') : play.wrong !== null || play.first !== null ? 'puzzled' : 'neutral';
+  const mood: Mood = !play ? 'neutral' : play.phase === 'verdict' ? (errors && !play.earned ? 'puzzled' : 'relieved') : play.wrong !== null || play.first !== null ? 'puzzled' : 'neutral';
   const segments = dossier ? parse(play!.twin && dossier.twin ? dossier.twin : dossier.text) : [];
   const clues = segments.filter(segment => segment.clue).length;
   const allFound = play ? play.revealed || play.found.length === clues : false;
   const bubble = !play ? (room === 6 ? (night?.over ? 'La nuit est finie. Va te reposer !' : 'Il est 3 h. Les dossiers s’empilent : huit minutes pour tout orienter !') : 'Bonsoir ! Tu as un moment pour mon étude ?')
     : play.phase === 'read' ? 'Voici mon protocole. Qu’est-ce qui décide du test ?'
-    : play.phase === 'verdict' ? (errors ? 'Merci. Je reviendrai avec un dossier proche pour vérifier.' : 'Parfait, je lance l’analyse !')
+    : play.phase === 'verdict' ? (errors && !play.earned ? 'Merci. Je reviendrai avec un dossier proche pour vérifier.' : 'Parfait, je lance l’analyse !')
     : play.wrong !== null ? 'Aïe… le Relecteur 2 a des remarques.' : play.first !== null ? 'Hmm, tu es sûr ? Relis bien mon protocole.' : doorQuestion(dossier!.doors[play.door]);
 
   function renderText() {
@@ -266,9 +297,12 @@ export default function GardeGame() {
   const lost = Boolean(play && (play.results.includes('ko') || play.wrong !== null));
   const stake = play && room <= 5 && <p className={`${styles.stake} ${lost ? styles.stakeLost : ''}`}>
     <Stethoscope size={20}/>
-    <span>{lost ? <><b>Stéthoscope perdu pour ce dossier.</b> Le Relecteur 2 a dû corriger une étape : finis le dossier, il reviendra plus tard pour le regagner.</>
+    <span>{lost ? <><b>Stéthoscope perdu pour ce dossier.</b> Le Relecteur 2 a dû corriger une étape. Finis le dossier : une question Vrai/Faux de rattrapage te permettra de le regagner.</>
       : <><b>1 stéthoscope en jeu.</b> Il est gagné à la fin du dossier si aucune étape n’a besoin du corrigé du Relecteur 2.</>}</span>
   </p>;
+
+  const rescue = play?.phase === 'verdict' && room <= 5 && errors ? rescueStatement() : null;
+  const rescued = rescue && play.rescue !== undefined && play.rescue !== null;
 
   const sidebarButton = view === 'corridor'
     ? { label: currentLevel === 6 ? 'Voir la carte des tests' : `Entrer : ${levels[currentLevel - 1].decor}`, action: () => currentLevel === 6 ? setMapOpen(true) : enter(currentLevel) }
@@ -450,15 +484,27 @@ export default function GardeGame() {
       {play && dossier && play.phase === 'verdict' && <section className={`quiz-panel quiz-dialog ${styles.verdict}`} aria-labelledby="garde-panel">
         <div className="dialog-head"><div className="eyebrow">Verdict · Protocole n° {dossiers.indexOf(dossier) + 1}</div></div>
         {doorTrack}
-        <h2 id="garde-panel" ref={panelHeading} tabIndex={-1}>{errors ? 'Test trouvé, avec le corrigé du Relecteur 2' : 'Dossier validé !'}</h2>
+        <h2 id="garde-panel" ref={panelHeading} tabIndex={-1}>{errors ? (play.earned ? 'Stéthoscope regagné au rattrapage !' : 'Test trouvé, avec le corrigé du Relecteur 2') : 'Dossier validé !'}</h2>
         <span className={styles.verdictStamp}>{dossier.test}</span>
         {room <= 5 && (play.earned ? <div className="quiz-reward" role="status"><Stethoscope size={28}/><div>
           <strong>+1 stéthoscope gagné !</strong><p>{levelEarned} / 4 pour ce bureau</p><small>{credits} / {gardeTotal} au total</small>
-        </div></div> : errors ? <p className={styles.note}>Pas de stéthoscope cette fois, car le Relecteur 2 a corrigé au moins une étape (✗). Ce dossier reviendra un peu plus tard, avec un autre habillage clinique : réussis-le sans corrigé pour gagner son stéthoscope.</p> : null)}
+        </div></div> : null)}
+        {rescue && <section className={styles.rescue} aria-live="polite">
+          <div className={styles.rescueHead}><Stethoscope size={22}/><div><strong>Rattrapage · Vrai ou faux ?</strong><span>Réponds juste pour regagner le stéthoscope de ce dossier.</span></div></div>
+          <p className={styles.rescueText}>{rescue.text}</p>
+          <div className={styles.rescueButtons}>
+            {[true, false].map(value => <button key={String(value)} type="button" disabled={rescued}
+              className={`${styles.rescueButton} ${rescued && value === rescue.truth ? styles.rescueRight : ''} ${rescued && play.rescue === value && value !== rescue.truth ? styles.rescueWrong : ''}`}
+              onClick={() => answerRescue(value)}>{value ? 'Vrai' : 'Faux'}</button>)}
+          </div>
+          {rescued && (play.rescue === rescue.truth
+            ? <p className={styles.rescueOk}><b>Bien vu, c’est {rescue.truth ? 'vrai' : 'faux'} !</b> {rescue.door.why}</p>
+            : <p className={styles.rescueKo}><b>Raté, c’est {rescue.truth ? 'vrai' : 'faux'}.</b> {rescue.door.why} Ce dossier reviendra un peu plus tard, avec un autre habillage clinique, pour retenter le stéthoscope.</p>)}
+        </section>}
         {room === 6 && night && <p className={styles.note}>{night.validated} dossier{night.validated > 1 ? 's' : ''} validé{night.validated > 1 ? 's' : ''} cette nuit.</p>}
         {dossier.trap && <div className={styles.trap}><strong>Piège travaillé{dossier.source ? ` · ${dossier.source}` : ''}</strong><p>{dossier.trap}</p></div>}
         {play.fresh && <p className={styles.pin}>📌 Nouvelle branche épinglée sur la carte des tests.</p>}
-        <button className="primary" type="button" onClick={continueAfterVerdict}>{room === 6 ? (night && night.index + 1 < night.queue.length ? 'Dossier suivant →' : 'Fin de la nuit') : debrief ? 'Voir le bilan du bureau' : 'Rendre le dossier et passer au suivant →'}</button>
+        <button className="primary" type="button" disabled={Boolean(rescue && !rescued && !solved[dossier.id])} onClick={continueAfterVerdict}>{room === 6 ? (night && night.index + 1 < night.queue.length ? 'Dossier suivant →' : 'Fin de la nuit') : debrief ? 'Voir le bilan du bureau' : 'Rendre le dossier et passer au suivant →'}</button>
       </section>}
 
       {showDebrief && debrief && <section className="mission-debrief quiz-panel" aria-labelledby="garde-debrief">
