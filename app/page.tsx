@@ -8,6 +8,8 @@ import { readMetabolism } from './ue2-metabolisme/progress';
 import { metabolismQuestions } from './ue2-metabolisme/questions';
 import { acidQuestions, acidRoute, acidTitle } from './ue1-equilibre-acido-basique/questions';
 import { readAcid } from './ue1-equilibre-acido-basique/progress';
+import { redoxRoute, redoxTitle, redoxTotal } from './ue1-oxydoreduction/questions';
+import { readRedox } from './ue1-oxydoreduction/progress';
 import { gardeRoute, gardeTitle, gardeTotal } from './ue3-methodologiste-de-garde/dossiers';
 import { readGarde } from './ue3-methodologiste-de-garde/progress';
 import styles from './games.module.css';
@@ -21,6 +23,7 @@ const units = [
 
 const games = [
   { unit: 'UE1', title: acidTitle, href: acidRoute },
+  { unit: 'UE1', title: redoxTitle, href: redoxRoute },
   { unit: 'UE2', title: 'Synthèse des protéines', href: '/ue2-synthese-des-proteines' },
   { unit: 'UE2', title: 'Métabolisme', href: '/ue2-metabolisme' },
   { unit: 'UE3', title: gardeTitle, href: gardeRoute },
@@ -66,8 +69,10 @@ export default function GamingHome() {
       const metabolism = readMetabolism();
       const acid = readAcid();
       const garde = readGarde();
+      const redox = readRedox();
       setStats({
         [acidRoute]: { score: Object.keys(acid.progress.solved).length, attempts: acid.attempts },
+        [redoxRoute]: { score: Object.keys(redox.progress.solved).length, attempts: redox.attempts },
         '/ue2-synthese-des-proteines': { score, attempts: getAttempts(score > 0) },
         [gardeRoute]: { score: Object.keys(garde.progress.solved).length, attempts: garde.attempts },
         '/ue2-metabolisme': { score: Object.keys(metabolism.progress.solved).length, attempts: metabolism.attempts },
@@ -104,7 +109,7 @@ export default function GamingHome() {
             <ul className={styles.cards}>
                 {unitGames.map(game => {
                   const available = 'href' in game;
-                  const maximum = game.unit === 'UE1' ? acidQuestions.length : game.unit === 'UE3' ? gardeTotal : available && game.href === '/ue2-synthese-des-proteines' ? questions.length : metabolismQuestions.length;
+                  const maximum = available && game.href === redoxRoute ? redoxTotal : game.unit === 'UE1' ? acidQuestions.length : game.unit === 'UE3' ? gardeTotal : available && game.href === '/ue2-synthese-des-proteines' ? questions.length : metabolismQuestions.length;
                   const attempts = available ? stats[game.href]?.attempts ?? 0 : 0;
                   const score = available ? stats[game.href]?.score ?? 0 : 0;
                   return <li key={game.title} className={styles.card}>
