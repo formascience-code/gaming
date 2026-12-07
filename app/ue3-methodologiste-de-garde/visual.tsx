@@ -128,11 +128,12 @@ export function Desk({ level, children }: { level: number; children: ReactNode }
       <defs>
         <radialGradient id="lamp-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stopColor="#ffe3a3" stopOpacity={night ? .55 : .4}/><stop offset="1" stopColor="#ffe3a3" stopOpacity="0"/></radialGradient>
       </defs>
-      <rect width="1000" height="190" fill={walls[level - 1]}/>
-      <WallProps level={level}/>
-      <rect y="186" width="1000" height="414" fill={night ? '#8a6a48' : '#c9a477'}/>
-      <rect y="186" width="1000" height="10" fill={night ? '#6f5438' : '#b08a5b'}/>
-      {[250, 320, 410, 500, 560].map((gy, i) => <path key={gy} d={`M0 ${gy}Q250 ${gy - 10 + i * 4} 500 ${gy}T1000 ${gy - 6}`} fill="none" stroke={night ? '#7b5d3e' : '#b8925f'} strokeWidth="2" opacity=".6"/>)}
+      <rect width="1000" height="124" fill={walls[level - 1]}/>
+      <g transform="translate(0 2) scale(.72)"><WallProps level={level}/></g>
+      <rect y="120" width="1000" height="480" fill={night ? '#8a6a48' : '#c9a477'}/>
+      <rect y="120" width="1000" height="12" fill={night ? '#6f5438' : '#b08a5b'}/>
+      <rect y="132" width="1000" height="6" fill="#00000014"/>
+      {[200, 280, 370, 460, 550].map((gy, i) => <path key={gy} d={`M0 ${gy}Q250 ${gy - 10 + i * 4} 500 ${gy}T1000 ${gy - 6}`} fill="none" stroke={night ? '#7b5d3e' : '#b8925f'} strokeWidth="2" opacity=".6"/>)}
       <circle cx="930" cy="330" r="240" fill="url(#lamp-glow)"/>
       <DeskProps level={level}/>
       {night && <rect width="1000" height="600" fill="#0d1726" opacity=".25"/>}

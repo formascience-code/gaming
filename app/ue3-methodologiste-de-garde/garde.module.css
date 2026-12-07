@@ -316,3 +316,117 @@
   .drawing { overflow: visible; }
   .desk { min-height: 420px; }
 }
+
+/* ------- Dossier posé sur le bureau ------- */
+.deskContent { padding-top: 58px; }
+.folder {
+  margin-top: clamp(96px, 15vh, 130px);
+  transform: perspective(1500px) rotateX(9deg) rotate(.6deg);
+  transform-origin: 50% 100%;
+  box-shadow: 0 7px 0 -2px #b48f57, 0 3px 0 #a07c48, 0 26px 26px -10px #3a2510aa, 0 50px 60px -30px #3a251066;
+}
+.folder::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto 4% -14px;
+  height: 22px;
+  border-radius: 50%;
+  background: #3a25104d;
+  filter: blur(8px);
+}
+.closedFolder { min-height: 260px; }
+@media (max-width: 700px) {
+  .folder { margin-top: 12px; }
+}
+
+/* ------- Seconde chance ------- */
+.warning { background: #fff4dc; border-color: #e6c88d; color: #4d3412; }
+.warning .reviewerHead strong { color: #8b5a12; }
+.warning .reviewerSeal { border-color: #b07a24; color: #b07a24; }
+.struck span { text-decoration: line-through; opacity: .7; }
+
+/* ------- Ouverture de porte ------- */
+.doorPanel { position: relative; overflow: hidden; }
+.doorway {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  pointer-events: none;
+  animation: doorwayOut 1.5s ease both;
+}
+.doorFrame { position: absolute; inset: 0; perspective: 1100px; background: #2b3742; border: 6px solid #8f6b43; border-radius: 13px; }
+.leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: linear-gradient(90deg, #b98a55, #a87a47);
+  box-shadow: inset 0 0 0 10px #a37446, inset 0 0 0 12px #8f6b43;
+  backface-visibility: hidden;
+}
+.leaf::before, .leaf::after {
+  content: '';
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  border: 2px solid #8f6b43;
+  border-radius: 4px;
+  background: #c09461;
+}
+.leaf::before { top: 9%; height: 36%; }
+.leaf::after { bottom: 9%; height: 36%; }
+.leaf i { position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%; background: #e2bd79; box-shadow: 0 0 0 2px #7a5a34; }
+.leafLeft { left: 0; transform-origin: left center; animation: leafLeft .9s .45s cubic-bezier(.5,0,.3,1) both; }
+.leafLeft i { right: 12px; }
+.leafRight { right: 0; transform-origin: right center; animation: leafRight .9s .45s cubic-bezier(.5,0,.3,1) both; }
+.leafRight i { left: 12px; }
+.doorPlate {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  gap: 2px;
+  padding: 10px 16px;
+  min-width: 170px;
+  max-width: 80%;
+  border-radius: 8px;
+  background: #fff8e8;
+  border: 2px solid #c2a05a;
+  color: #3d2248;
+  font-size: 1rem;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 6px 16px #00000040;
+  animation: plateOut .3s .4s ease both;
+}
+.doorPlate small { font-size: .74rem; font-weight: 500; color: #5b4a3a; }
+@keyframes leafLeft { to { transform: rotateY(-108deg); } }
+@keyframes leafRight { to { transform: rotateY(108deg); } }
+@keyframes plateOut { to { opacity: 0; transform: translate(-50%, -50%) scale(.9); } }
+@keyframes doorwayOut { 0%, 75% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+.doorway .doorFrame { animation: frameFade 1.5s ease both; }
+@keyframes frameFade { 0%, 40% { background: #2b3742; } 80%, 100% { background: transparent; border-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { .doorway { display: none; } }
+
+/* ------- Retour sur le surlignage ------- */
+.word, .clue { position: relative; }
+.miss::after {
+  content: 'pas décisif';
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: #2b3742;
+  color: #fff8eb;
+  font-size: .66rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: pop .2s ease-out both;
+}
+.clueList { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 0; padding: 0; list-style: none; }
+.clueList li { padding: 3px 8px; border-radius: 5px; background: #fff27a99; color: #3b3412; font-size: .74rem; font-weight: 600; }

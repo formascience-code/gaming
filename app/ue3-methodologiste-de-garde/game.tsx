@@ -15,7 +15,7 @@ import styles from './garde.module.css';
 type Result = 'ok' | 'ko' | 'known';
 type Play = {
   id: string; twin: boolean; phase: 'read' | 'door' | 'verdict'; door: number;
-  found: number[]; revealed: boolean; picked: number | null; wrong: number | null; results: Result[]; fresh: MapNode | null;
+  found: number[]; revealed: boolean; picked: number | null; first: number | null; wrong: number | null; results: Result[]; fresh: MapNode | null;
 };
 
 const byId = Object.fromEntries(dossiers.map(dossier => [dossier.id, dossier])) as Record<string, Dossier>;
@@ -123,12 +123,12 @@ export default function GardeGame() {
     setBossOver(false);
     setMapOpen(false);
     const twin = Boolean(next.twin) && (save.seen[next.id] ?? 0) % 2 === 1;
-    setPlay({ id: next.id, twin, phase: next.level === 6 ? 'door' : 'read', door: 0, found: [], revealed: false, picked: null, wrong: null, results: [], fresh: null });
+    setPlay({ id: next.id, twin, phase: next.level === 6 ? 'door' : 'read', door: 0, found: [], revealed: false, picked: null, first: null, wrong: null, results: [], fresh: null });
     if (window.matchMedia('(max-width: 900px)').matches) requestAnimationFrame(() => stage.current?.scrollIntoView({ block: 'start' }));
   }
 
-  function award(key: string, item: Dossier) {
-    persist(previous => ({ ...previous, progress: { ...previous.progress, solved: { ...previous.progress.solved, [key]: (previous.seen[item.id] ?? 0) > 0 ? 'avec aide' : 'spontanée' } } }));
+  function award(key: string, item: Dossier, helped: boolean) {
+    persist(previous => ({ ...previous, progress: { ...previous.progress, solved: { ...previous.progress.solved, [key]: helped || (previous.seen[item.id] ?? 0) > 0 ? 'avec aide' : 'spontanée' } } }));
     const goal = counter.current?.getBoundingClientRect();
     const visible = stage.current?.getBoundingClientRect();
     if (!goal?.width || !visible?.width || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -142,17 +142,19 @@ export default function GardeGame() {
     const door = dossier.doors[play.door];
     const key = doorKey(dossier, play.door);
     if (play.picked !== door.answer) {
-      setPlay({ ...play, wrong: play.picked, picked: door.answer });
+      // Première erreur : seconde chance avec un indice. Deuxième erreur : corrigé complet.
+      if (play.first === null) setPlay({ ...play, first: play.picked, picked: null });
+      else setPlay({ ...play, wrong: play.picked, picked: door.answer });
       return;
     }
     let result: Result = 'ko';
     if (play.wrong === null) {
       result = solved[key] ? 'known' : 'ok';
-      if (result === 'ok') award(key, dossier);
+      if (result === 'ok') award(key, dossier, play.first !== null);
     }
     const resultsSoFar = [...play.results, result];
     if (play.door + 1 < dossier.doors.length) {
-      setPlay({ ...play, door: play.door + 1, picked: null, wrong: null, results: resultsSoFar });
+      setPlay({ ...play, door: play.door + 1, picked: null, first: null, wrong: null, results: resultsSoFar });
       return;
     }
     const errors = resultsSoFar.includes('ko');
@@ -165,7 +167,7 @@ export default function GardeGame() {
       if (isLevelDone(dossier.level, value.progress.solved)) value.progress = { ...value.progress, debrief: dossier.level };
       return value;
     });
-    setPlay({ ...play, phase: 'verdict', picked: null, wrong: null, results: resultsSoFar, fresh });
+    setPlay({ ...play, phase: 'verdict', picked: null, first: null, wrong: null, results: resultsSoFar, fresh });
   }
 
   function continueAfterVerdict() {
@@ -190,20 +192,20 @@ export default function GardeGame() {
     setBossEnd(Date.now() + bossMinutes * 60000);
     if (next) {
       const twin = false;
-      setPlay({ id: next.id, twin, phase: 'door', door: 0, found: [], revealed: false, picked: null, wrong: null, results: [], fresh: null });
+      setPlay({ id: next.id, twin, phase: 'door', door: 0, found: [], revealed: false, picked: null, first: null, wrong: null, results: [], fresh: null });
     }
   }
 
   const person = dossier ? (play!.twin ? (dossier.researcher + 4) % researchers.length : dossier.researcher) : (next?.researcher ?? 0);
   const errors = play?.results.includes('ko');
-  const mood: Mood = !play ? 'neutral' : play.phase === 'verdict' ? (errors ? 'puzzled' : 'relieved') : play.wrong !== null ? 'puzzled' : 'neutral';
+  const mood: Mood = !play ? 'neutral' : play.phase === 'verdict' ? (errors ? 'puzzled' : 'relieved') : play.wrong !== null || play.first !== null ? 'puzzled' : 'neutral';
   const segments = dossier ? parse(play!.twin && dossier.twin ? dossier.twin : dossier.text) : [];
   const clues = segments.filter(segment => segment.clue).length;
   const allFound = play ? play.revealed || play.found.length === clues : false;
   const bubble = !play ? (level === 6 ? 'Il est 3 h. Les dossiers s’empilent : huit minutes pour tout orienter !' : bossOver ? '' : 'Bonsoir ! Tu as un moment pour mon étude ?')
     : play.phase === 'read' ? 'Voici mon protocole. Qu’est-ce qui décide du test ?'
     : play.phase === 'verdict' ? (errors ? 'Merci. Je reviendrai avec un dossier proche pour vérifier.' : 'Parfait, je lance l’analyse !')
-    : play.wrong !== null ? 'Aïe… le Relecteur 2 a des remarques.' : doorQuestion(dossier!.doors[play.door]);
+    : play.wrong !== null ? 'Aïe… le Relecteur 2 a des remarques.' : play.first !== null ? 'Hmm, tu es sûr ? Relis bien mon protocole.' : doorQuestion(dossier!.doors[play.door]);
 
   function renderText() {
     let clueIndex = -1;
@@ -219,7 +221,7 @@ export default function GardeGame() {
       }
       if (play!.phase !== 'read') return <Fragment key={s}>{segment.text}</Fragment>;
       return segment.text.split(/(\s+)/).map((word, w) => word.trim() ? <span key={`${s}-${w}`} className={`${styles.word} ${miss === `${s}-${w}` ? styles.miss : ''}`}
-        onClick={() => { setMiss(`${s}-${w}`); window.setTimeout(() => setMiss(value => value === `${s}-${w}` ? null : value), 700); }}>{word}</span> : word);
+        onClick={() => { setMiss(`${s}-${w}`); window.setTimeout(() => setMiss(value => value === `${s}-${w}` ? null : value), 1200); }}>{word}</span> : word);
     });
   }
 
@@ -234,7 +236,7 @@ export default function GardeGame() {
   return <main className={`shell ${styles.shell}`}>
     <GameObjective missions={6} missionLabel="Étapes" total={gardeTotal}
       goal={`Traite les dossiers des 5 niveaux, survis à la nuit de garde et récolte les ${gardeTotal} stéthoscopes.`}
-      rule={<>Chaque dossier s’ouvre porte par porte. Chaque <strong>tampon validé du premier coup</strong> rapporte <strong>1 stéthoscope</strong>. Une erreur fait venir le Relecteur 2 ; le dossier revient plus tard pour regagner les stéthoscopes manqués.</>}/>
+      rule={<>Chaque dossier s’ouvre porte par porte. Chaque <strong>tampon validé</strong> rapporte <strong>1 stéthoscope</strong>. En cas d’erreur, le Relecteur 2 te laisse une seconde chance ; après deux erreurs, il donne le corrigé et le dossier revient plus tard.</>}/>
     <GameHeader title={`UE3 - ${gardeTitle}`}>
       <a className="control games-back" href="/">← Accueil</a>
       <button type="button" className="control restart-button" disabled={!ready || credits === 0 && save.attempts === 0}
@@ -273,7 +275,7 @@ export default function GardeGame() {
               <div><strong>{index === 5 ? `Boss · ${item.title}` : item.title}</strong><small>{complete ? 'Accompli' : active ? 'En cours' : index + 1 < currentLevel ? 'Ouvert' : 'Verrouillé'} · {done}/{doors.length}</small></div>
             </li>;
           })}</ol>
-          <p>Chaque tampon validé du premier coup rapporte un stéthoscope.</p>
+          <p>Chaque tampon validé rapporte un stéthoscope, avec une seconde chance en cas d’erreur.</p>
         </section>
       </aside>
 
@@ -321,12 +323,16 @@ export default function GardeGame() {
       {play && dossier && play.phase === 'read' && <section className="quiz-panel quiz-dialog" aria-labelledby="garde-panel">
         <div className="dialog-head"><div className="eyebrow">Niveau {level} · Lecture du dossier</div></div>
         <h2 id="garde-panel" ref={panelHeading} tabIndex={-1}>Surligne les mots qui décident du test</h2>
-        <p className={styles.panelText}>Clique sur les indices dans le dossier, comme au surligneur sur ta copie de CC.</p>
-        <p className={styles.found}><span className={styles.marker}/> {play.revealed ? clues : play.found.length} / {clues} indices surlignés</p>
+        <p className={styles.panelText}>Clique sur les mots du dossier qui orientent le choix du test, comme au surligneur sur ta copie de CC.</p>
+        <p className={styles.found}><span className={styles.marker}/> {play.revealed ? clues : play.found.length} / {clues} indices trouvés</p>
+        <p className={styles.panelText}>Un mot décisif se surligne en jaune et s’ajoute à la liste. Un mot sans importance pour le choix du test reste blanc, avec la mention « pas décisif ».</p>
+        {(play.found.length > 0 || play.revealed) && <ul className={styles.clueList}>
+          {segments.filter(segment => segment.clue).map((segment, index) => (play.revealed || play.found.includes(index)) && <li key={index}>✓ {segment.text}</li>)}
+        </ul>}
         <div className="correction-tools">
           {!allFound && <button className="control" type="button" onClick={() => setPlay({ ...play, revealed: true })}>Révéler les indices</button>}
         </div>
-        <small className={styles.note}>La lecture ne rapporte pas de stéthoscope. Chaque porte franchie du premier coup en rapporte un.</small>
+        <small className={styles.note}>La lecture ne rapporte pas de stéthoscope. Chaque porte franchie en rapporte un, avec une seconde chance en cas d’erreur.</small>
         <button className="primary" type="button" disabled={!allFound} onClick={() => setPlay({ ...play, phase: 'door' })}>Ouvrir la porte 1 →</button>
       </section>}
 
@@ -334,24 +340,37 @@ export default function GardeGame() {
         const door = dossier.doors[play.door];
         const options = doorOptions(door);
         const reviewing = play.wrong !== null;
-        return <section className="quiz-panel quiz-dialog" aria-labelledby="garde-panel">
+        return <section className={`quiz-panel quiz-dialog ${styles.doorPanel}`} aria-labelledby="garde-panel">
+          <div key={`${play.id}-${play.door}`} className={styles.doorway} aria-hidden="true">
+            <div className={styles.doorFrame}>
+              <span className={`${styles.leaf} ${styles.leafLeft}`}><i/></span>
+              <span className={`${styles.leaf} ${styles.leafRight}`}><i/></span>
+              <b className={styles.doorPlate}>Porte {play.door + 1}<small>{doorQuestion(door)}</small></b>
+            </div>
+          </div>
           <div className="dialog-head"><div className="eyebrow">{level === 6 ? 'Nuit de garde' : `Niveau ${level}`} · Porte {play.door + 1} sur {dossier.doors.length}</div></div>
           {doorTrack}
           <h2 id="garde-panel" ref={panelHeading} tabIndex={-1}>{doorQuestion(door)}</h2>
           <form onSubmit={event => { event.preventDefault(); stamp(); }}>
             <fieldset disabled={reviewing} aria-label="Propositions">
-              {order(dossier, play.door).map(index => <label key={index} className={reviewing ? (index === door.answer ? 'answer-true' : index === play.wrong ? 'answer-false' : '') : play.picked === index ? 'chosen' : ''}>
-                <input type="radio" name="door" checked={play.picked === index} onChange={() => setPlay({ ...play, picked: index })}/>
+              {order(dossier, play.door).map(index => <label key={index} className={reviewing ? (index === door.answer ? 'answer-true' : index === play.wrong || index === play.first ? 'answer-false' : '') : index === play.first ? `answer-false ${styles.struck}` : play.picked === index ? 'chosen' : ''}>
+                <input type="radio" name="door" checked={play.picked === index} disabled={index === play.first} onChange={() => setPlay({ ...play, picked: index })}/>
                 <span>{options[index]}</span>{reviewing && index === door.answer && <b className="verdict">Bon tampon</b>}
               </label>)}
             </fieldset>
+            {play.first !== null && !reviewing && <section className={`${styles.reviewer} ${styles.warning}`} aria-live="assertive">
+              <div className={styles.reviewerHead}><span className={styles.reviewerSeal}>R2</span><div><strong>Relecteur 2 · seconde chance</strong><span>Ce tampon ne convient pas. Tu peux encore gagner le stéthoscope.</span></div></div>
+              <p><b>Tu as tamponné « {options[play.first]} ».</b> {optionNote(door, play.first) || 'Ce n’est pas ce que décrit le protocole.'}</p>
+              <p>Relis les mots surlignés du dossier, puis choisis un autre tampon.</p>
+              <p className={styles.fiche}>Au besoin : {fiches[dossier.topic - 1]}</p>
+            </section>}
             {reviewing && <section className={styles.reviewer} aria-live="assertive">
               <div className={styles.reviewerHead}><span className={styles.reviewerSeal}>R2</span><div><strong>Relecteur 2</strong><span>Porte {play.door + 1} mal franchie : {doorQuestion(door).toLowerCase()}</span></div></div>
               <p><b>Tu as tamponné « {options[play.wrong!]} ».</b> {optionNote(door, play.wrong!)}</p>
               <p><b>Pourquoi :</b> {door.why}</p>
               <p className={styles.fiche}>À revoir : {fiches[dossier.topic - 1]}</p>
             </section>}
-            <button className="primary" type="submit" disabled={play.picked === null}>{reviewing ? 'Apposer le bon tampon et continuer' : 'Tamponner'}</button>
+            <button className="primary" type="submit" disabled={play.picked === null}>{reviewing ? 'Apposer le bon tampon et continuer' : play.first !== null ? 'Tamponner (seconde chance)' : 'Tamponner'}</button>
           </form>
         </section>;
       })()}
@@ -359,11 +378,11 @@ export default function GardeGame() {
       {play && dossier && play.phase === 'verdict' && <section className={`quiz-panel quiz-dialog ${styles.verdict}`} aria-labelledby="garde-panel">
         <div className="dialog-head"><div className="eyebrow">Verdict · Protocole n° {dossiers.indexOf(dossier) + 1}</div></div>
         {doorTrack}
-        <h2 id="garde-panel" ref={panelHeading} tabIndex={-1}>{errors ? 'Test trouvé, avec l’aide du Relecteur 2' : 'Test validé du premier coup !'}</h2>
+        <h2 id="garde-panel" ref={panelHeading} tabIndex={-1}>{errors ? 'Test trouvé, avec l’aide du Relecteur 2' : 'Dossier validé !'}</h2>
         <span className={styles.verdictStamp}>{dossier.test}</span>
         <div className="quiz-reward"><Stethoscope size={28}/><div>
           <strong>{play.results.filter(result => result === 'ok').length} stéthoscope{play.results.filter(result => result === 'ok').length > 1 ? 's' : ''} gagné{play.results.filter(result => result === 'ok').length > 1 ? 's' : ''} sur ce dossier</strong>
-          <p>{play.results.filter(result => result === 'ok' || result === 'known').length} / {dossier.doors.length} portes franchies du premier coup</p>
+          <p>{play.results.filter(result => result === 'ok' || result === 'known').length} / {dossier.doors.length} portes franchies sans corrigé</p>
           <small>{credits} / {gardeTotal} au total</small>
         </div></div>
         {dossier.trap && <div className={styles.trap}><strong>Piège travaillé{dossier.source ? ` · ${dossier.source}` : ''}</strong><p>{dossier.trap}</p></div>}
