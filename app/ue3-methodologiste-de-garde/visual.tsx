@@ -6,7 +6,7 @@ export type Mood = 'neutral' | 'puzzled' | 'relieved';
 
 export function Researcher({ index, mood }: { index: number; mood: Mood }) {
   const person = researchers[index % researchers.length];
-  const { skin, hair, style } = person;
+  const { skin, hair } = person; const style: string = person.style;
   const shade = '#00000022';
   const fringe = 'M54 70C58 50 76 44 92 47C102 50 108 60 107 72C96 62 80 58 66 62C60 64 56 67 54 70Z';
   const brows = mood === 'puzzled' ? ['M64 69Q70 64 76 70', 'M84 72Q90 72 96 69'] : mood === 'relieved' ? ['M64 71Q70 67 76 70', 'M84 70Q90 67 96 71'] : ['M64 72Q70 69 76 72', 'M84 72Q90 69 96 72'];

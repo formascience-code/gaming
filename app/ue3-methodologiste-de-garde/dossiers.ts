@@ -21,7 +21,7 @@ export const fiches = [
 ];
 
 export const researchers = [
-  { name: 'Dr Claire Morel', role: 'Neurologue', skin: '#f2c9a5', hair: '#6b3f2a', style: 'bob', glasses: false },
+  { name: 'Pr Guillaume Woessner', role: 'Neurologue', skin: '#f2c9a5', hair: '#6b3f2a', style: 'short', glasses: false },
   { name: 'Hugo Lambert', role: 'Pharmacien', skin: '#e9b993', hair: '#2e2a28', style: 'short', glasses: true },
   { name: 'Dr Inès Haddad', role: 'Biologiste', skin: '#c98f68', hair: '#1f1a17', style: 'bun', glasses: false },
   { name: 'Léa Fontaine', role: 'Interne', skin: '#f6d5b8', hair: '#c58b4c', style: 'long', glasses: false },
