@@ -43,9 +43,11 @@ function BackHair({ id, look }: { id: TeacherId; look: Look }) {
     <path d="M49 80C43 44 65 33 82 34C104 35 121 50 114 84L121 142C107 148 97 134 99 118H61C63 134 53 148 39 142Z" fill={hair}/>
     <path d="M44 112C46 126 48 136 42 142M116 112C114 126 114 136 120 142" fill="none" stroke={light} strokeWidth="5" strokeLinecap="round"/>
   </g>;
-  if (id === 'cecile') return <g fill={hair}>
-    {[[80, 32, 17], [61, 38, 15], [99, 38, 15], [47, 54, 15], [113, 54, 15], [42, 74, 13], [118, 74, 13], [42, 94, 12], [118, 94, 12], [46, 112, 10], [114, 112, 10], [69, 27, 12], [91, 27, 12]].map(([cx, cy, r]) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r}/>)}
-    {[[64, 34], [96, 34], [50, 50], [110, 50], [80, 25], [44, 82], [116, 82], [46, 104], [114, 104]].map(([cx, cy]) => <path key={`h${cx}-${cy}`} d={`M${cx - 5} ${cy}q5 -6 10 0`} fill="none" stroke={light} strokeWidth="2" strokeLinecap="round"/>)}
+  if (id === 'cecile') return <g>
+    {/* volume ondulé aux épaules, quelques boucles seulement */}
+    <path d="M46 100C36 92 38 76 44 68C40 54 50 40 62 38C68 28 92 28 98 38C112 40 120 54 116 68C122 78 122 94 114 102C118 112 110 122 100 118L60 118C50 122 42 112 46 100Z" fill={hair}/>
+    <g fill={hair}>{[[44, 66, 9], [116, 66, 9], [41, 88, 9], [119, 88, 9], [48, 110, 8], [112, 110, 8]].map(([cx, cy, r]) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r}/>)}</g>
+    {[[42, 70], [114, 70], [40, 92], [116, 92], [46, 112], [110, 112]].map(([cx, cy]) => <path key={`h${cx}-${cy}`} d={`M${cx - 4} ${cy}q4 -5 8 0`} fill="none" stroke={light} strokeWidth="2" strokeLinecap="round"/>)}
   </g>;
   if (id === 'isabelle') return <path d="M48 80C44 46 64 36 80 37C97 36 117 48 113 82L117 118C107 123 99 112 101 102H59C61 112 53 123 43 118Z" fill={hair}/>;
   return null;
@@ -59,9 +61,9 @@ function FrontHair({ id, look }: { id: TeacherId; look: Look }) {
     <path d="M68 46C80 44 94 48 102 58" fill="none" stroke={light} strokeWidth="3" strokeLinecap="round"/>
     <path d="M53 76C50 92 51 106 57 120L61 117C57 104 56 91 58 80ZM107 74C110 90 109 106 103 120L99 117C103 104 104 91 102 80Z" fill={hair}/>
   </g>;
-  if (id === 'cecile') return <g fill={hair}>
-    {[[57, 64, 8], [63, 54, 9], [73, 48, 9], [85, 47, 9], [96, 51, 9], [104, 60, 8], [52, 77, 6], [108, 75, 6]].map(([cx, cy, r]) => <circle key={`f${cx}`} cx={cx} cy={cy} r={r}/>)}
-    <path d="M68 50q5 -5 10 0M88 50q5 -5 10 0" fill="none" stroke={light} strokeWidth="1.8" strokeLinecap="round"/>
+  if (id === 'cecile') return <g>
+    <path d="M53 82C50 60 62 45 80 44C98 45 110 60 107 82C103 70 97 61 89 58C85 63 76 63 72 58C63 60 57 70 53 82Z" fill={hair}/>
+    <path d="M64 52q4 -5 9 -2M87 50q5 -2 9 3" fill="none" stroke={light} strokeWidth="1.8" strokeLinecap="round"/>
   </g>;
   if (id === 'guillaume') return <g>
     <path d="M53 76C50 52 61 40 78 38C92 35 105 41 108 54C110 62 109 70 107 76C104 64 97 58 87 58C76 59 64 59 56 67Z" fill={hair}/>
