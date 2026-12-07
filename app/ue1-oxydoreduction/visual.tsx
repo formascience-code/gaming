@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { chemists, stations } from './questions';
 import styles from './labo.module.css';
+import { TeacherPortrait } from '../teachers';
 
 export type Mood = 'neutral' | 'puzzled' | 'relieved';
 export type StationState = 'locked' | 'current' | 'done';
@@ -12,63 +13,7 @@ export const stationColors = ['#b0763a', '#3f8f8a', '#563562', '#2f6fa3', '#a337
 /* ------------------------------------------------------------------ */
 export function Chemist({ index, mood }: { index: number; mood: Mood }) {
   const person = chemists[index % chemists.length];
-  const { skin, hair, style } = person;
-  const fringe = 'M54 70C58 50 76 44 92 47C102 50 108 60 107 72C96 62 80 58 66 62C60 64 56 67 54 70Z';
-  const brows = mood === 'puzzled' ? ['M64 69Q70 64 76 70', 'M84 72Q90 72 96 69'] : mood === 'relieved' ? ['M64 71Q70 67 76 70', 'M84 70Q90 67 96 71'] : ['M64 72Q70 69 76 72', 'M84 72Q90 69 96 72'];
-  const mouth = mood === 'puzzled' ? 'M72 97Q76 93 80 96T88 95' : mood === 'relieved' ? 'M70 92Q80 103 90 92' : 'M73 95Q80 98 87 95';
-  const shirt = stationColors[index % stationColors.length];
-  return <svg className={styles.portrait} viewBox="0 0 160 180" role="img" aria-label={`${person.name}, ${person.role}`}>
-    <circle cx="80" cy="86" r="78" fill="#e6ece8"/>
-    <clipPath id={`chemist-${index}`}><circle cx="80" cy="86" r="78"/></clipPath>
-    <g clipPath={`url(#chemist-${index})`} strokeLinejoin="round">
-      {style === 'long' && <path d="M48 80C44 46 66 36 82 37C102 37 118 50 113 82L118 134C104 138 98 126 100 112H60C62 126 56 138 42 134Z" fill={hair}/>}
-      {style === 'bob' && <path d="M48 80C44 46 66 36 82 37C102 37 118 50 113 82L114 108C104 112 100 104 102 92H58C60 104 56 112 46 108Z" fill={hair}/>}
-      {style === 'bun' && <circle cx="80" cy="40" r="12" fill={hair}/>}
-      {style === 'curly' && <g fill={hair}>
-        {[[80, 34, 16], [62, 40, 14], [98, 40, 14], [50, 56, 13], [110, 56, 13], [46, 74, 11], [114, 74, 11], [48, 92, 9], [112, 92, 9], [70, 30, 11], [90, 30, 11]].map(([cx, cy, r]) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r}/>)}
-        {[[66, 36], [94, 36], [54, 52], [106, 52], [80, 28]].map(([cx, cy]) => <path key={`h${cx}`} d={`M${cx - 5} ${cy}q5 -6 10 0`} fill="none" stroke="#8a6446" strokeWidth="1.8" strokeLinecap="round"/>)}
-      </g>}
-      {/* blouse de laboratoire */}
-      <path d="M14 182C18 142 48 124 80 122C112 124 142 142 146 182Z" fill="#fbfbf8" stroke="#a3a8a4" strokeWidth="1.6"/>
-      <path d="M68 124L80 150L92 124Z" fill={shirt}/>
-      <path d="M80 150L64 128L56 182M80 150L96 128L104 182" fill="none" stroke="#c3c8c4" strokeWidth="1.6"/>
-      <rect x="70" y="98" width="20" height="28" rx="6" fill={skin}/>
-      <rect x="70" y="98" width="20" height="10" fill="#00000022"/>
-      <ellipse cx="54" cy="82" rx="5" ry="7" fill={skin}/>
-      <ellipse cx="106" cy="82" rx="5" ry="7" fill={skin}/>
-      <ellipse cx="80" cy="78" rx="26" ry="31" fill={skin}/>
-      {style === 'short' && <path d="M53 76C50 48 66 40 82 41C100 41 111 52 107 76C104 64 98 58 88 56C76 60 62 60 56 66Z" fill={hair}/>}
-      {(style === 'bob' || style === 'long') && <path d={fringe} fill={hair}/>}
-      {style === 'bun' && <path d="M53 74C52 52 66 44 82 44C99 44 110 54 107 74C100 60 88 56 76 57C66 58 58 64 53 74Z" fill={hair}/>}
-      {style === 'curly' && <g fill={hair}>
-        {[[56, 66, 7], [62, 56, 8], [72, 50, 8], [84, 49, 8], [95, 53, 8], [103, 62, 7], [52, 78, 5], [108, 76, 5]].map(([cx, cy, r]) => <circle key={`f${cx}`} cx={cx} cy={cy} r={r}/>)}
-        <path d="M50 84Q46 96 52 104" fill="none" stroke={hair} strokeWidth="3" strokeLinecap="round"/><path d="M110 84Q114 96 108 104" fill="none" stroke={hair} strokeWidth="3" strokeLinecap="round"/>
-      </g>}
-      {style === 'bald' && <path d="M52 84C50 70 53 62 58 58L60 84ZM108 84C110 70 107 62 102 58L100 84Z" fill={hair}/>}
-      <g fill="none" stroke="#3b2a22" strokeWidth="2.2" strokeLinecap="round"><path d={brows[0]}/><path d={brows[1]}/></g>
-      <circle cx="70" cy="80" r="2.6" fill="#2b2622"/><circle cx="90" cy="80" r="2.6" fill="#2b2622"/>
-      {mood === 'relieved' && <g fill="#e48b7c" opacity=".35"><circle cx="64" cy="91" r="5"/><circle cx="96" cy="91" r="5"/></g>}
-      <path d="M80 82Q77 89 81 90" fill="none" stroke="#00000035" strokeWidth="1.6" strokeLinecap="round"/>
-      {person.smile && mood !== 'puzzled'
-        ? <g><path d="M69 91Q80 106 91 91Z" fill="#7a3d33"/><path d="M71 92H89Q88 96 80 96Q72 96 71 92Z" fill="#fff"/></g>
-        : <path d={mouth} fill="none" stroke="#7a3d33" strokeWidth="2.2" strokeLinecap="round"/>}
-      {person.hoops && <g fill="none" stroke="#b9bec3" strokeWidth="1.8"><circle cx="54" cy="93" r="4"/><circle cx="106" cy="93" r="4"/></g>}
-      {person.frame
-        ? <g fill="#ffffff22" stroke={person.frame} strokeWidth="2.2"><circle cx="70" cy="80" r="9"/><circle cx="90" cy="80" r="9"/><path d="M79 79Q80 77 81 79M61 78L55 76M99 78L105 76" fill="none"/></g>
-        : person.glasses
-        ? <g fill="none" stroke="#3a3a3a" strokeWidth="1.8"><rect x="61" y="73" width="17" height="13" rx="5"/><rect x="82" y="73" width="17" height="13" rx="5"/><path d="M78 79H82"/></g>
-        : <g>{/* lunettes de protection relevées sur le front */}
-          <path d="M53 58Q80 50 107 58" fill="none" stroke="#4a6670" strokeWidth="3"/>
-          <rect x="58" y="49" width="44" height="13" rx="6" fill="#d8ecf2" fillOpacity=".8" stroke="#4a6670" strokeWidth="1.8"/>
-          <path d="M80 50V61" stroke="#4a6670" strokeWidth="1.4"/>
-        </g>}
-      {/* poche avec stylos et badge */}
-      <path d="M100 150H124V172H100Z" fill="#f3f4f0" stroke="#c3c8c4" strokeWidth="1.4"/>
-      <rect x="104" y="140" width="3" height="14" rx="1.5" fill="#2f6fa3"/><rect x="109" y="142" width="3" height="12" rx="1.5" fill="#a3372a"/>
-      <rect x="38" y="148" width="24" height="13" rx="2.5" fill="#fff" stroke="#b9b3a3"/>
-      <rect x="41" y="151" width="9" height="2.4" rx="1" fill={shirt}/><rect x="41" y="155" width="17" height="2" rx="1" fill="#d5d0c4"/>
-    </g>
-  </svg>;
+  return <TeacherPortrait id={person.teacher} mood={mood} outfit="lab" className={styles.portrait} label={`${person.name}, ${person.role}`}/>;
 }
 
 /* ------------------------------------------------------------------ */

@@ -1,3 +1,4 @@
+import type { TeacherId } from '../teachers';
 export const redoxTitle = 'Oxydoréduction';
 export const redoxRoute = '/ue1-oxydoreduction';
 export const redoxTotal = 20;
@@ -38,14 +39,15 @@ export const stations: Station[] = [
   },
 ];
 
-export type Chemist = { name: string; role: string; skin: string; hair: string; style: 'short' | 'bob' | 'bun' | 'long' | 'bald' | 'curly'; glasses?: boolean; frame?: string; hoops?: boolean; smile?: boolean };
+// Les profs de chimie de formaScience, un par poste (portraits partagés dans app/teachers.tsx).
+export type Chemist = { teacher: TeacherId; name: string; role: string };
 
 export const chemists: Chemist[] = [
-  { name: 'Cécile Tritschler', role: 'Chimie analytique', skin: '#f3cfb3', hair: '#6a4a33', style: 'curly', glasses: true, frame: '#7a1f35', hoops: true, smile: true },
-  { name: 'Isabelle Eyer', role: 'Chimie de synthèse', skin: '#efc7a4', hair: '#3b2a20', style: 'long' },
-  { name: 'Mazen Hanbali', role: 'Équipe de recherche', skin: '#c98e62', hair: '#2b1d16', style: 'short', glasses: true },
-  { name: 'Caroline Fabien', role: 'Électrochimie', skin: '#e9bf9a', hair: '#8a5a32', style: 'bob' },
-  { name: 'Cécile Tritschler', role: 'Direction du laboratoire', skin: '#f3cfb3', hair: '#6a4a33', style: 'curly', glasses: true, frame: '#7a1f35', hoops: true, smile: true },
+  { teacher: 'cecile', name: 'Cécile Tritschler', role: 'Chimie générale' },
+  { teacher: 'isabelle', name: 'Isabelle Eyer', role: 'Chimie organique' },
+  { teacher: 'cecile', name: 'Cécile Tritschler', role: 'Chimie générale' },
+  { teacher: 'isabelle', name: 'Isabelle Eyer', role: 'Chimie organique' },
+  { teacher: 'cecile', name: 'Cécile Tritschler', role: 'Électrochimie' },
 ];
 
 export type Variant = {

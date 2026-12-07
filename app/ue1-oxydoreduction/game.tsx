@@ -295,7 +295,7 @@ export default function RedoxGame() {
             {view === 'lab' ? <div className={styles.labWrap}><Lab states={states} earned={earnedBy} onEnter={enter}/></div>
               : <div key={arrival} className={styles.arrive}><Workbench station={room}>
                 <div className={styles.benchContent}>
-                  <figure key={person.name} className={styles.visitor}>
+                  <figure key={chemist} className={styles.visitor}>
                     <Chemist index={chemist} mood={mood}/>
                     <figcaption><strong>{person.name}</strong><span>{person.role}</span></figcaption>
                     <p className={styles.bubble} aria-live="polite">{bubble}</p>
