@@ -8,7 +8,7 @@ export const levels = [
   { title: 'Liaison et accord', decor: 'Service d’imagerie', time: '1 h', summary: 'Liaison entre deux variables quantitatives : Pearson ou test de la pente, à n − 2 ddl. Variable à expliquer binaire : régression logistique. Accord : kappa de Cohen (2 juges) ou de Fleiss (3 ou plus) pour des classements, Bland & Altman pour des mesures. Corrélation et concordance ne sont pas la même chose.' },
   { title: 'Survie', decor: 'Couloir d’oncologie', time: '1 h 45', summary: 'Kaplan-Meier estime une courbe de survie, ce n’est pas un test. Le log-rank compare k courbes à k − 1 ddl. Le modèle de Cox donne un HR ajusté, sous l’hypothèse des risques proportionnels. Les censures ne sont pas des événements.' },
   { title: 'Fréquentiste ou bayésien', decor: 'Bibliothèque universitaire', time: '2 h 15', summary: 'Le bayésien part d’une loi a priori : Bêta pour une proportion, normale pour une moyenne. Mise à jour : Bêta(a + s, b + t). Les lois du RR, de l’OR et de la DR s’obtiennent par simulations. Seul un intervalle de crédibilité se lit « 95 % de chances que… ».' },
-  { title: 'La nuit de garde', decor: 'Salle de garde', time: '3 h', summary: 'Douze dossiers mélangés, en temps limité, construits sur les pièges des annales. Les stéthoscopes manqués peuvent être regagnés lors d’une nouvelle nuit de garde.' },
+  { title: 'La nuit de garde', decor: 'Salle de garde', time: '3 h', summary: 'Douze dossiers tirés au hasard, en temps limité, construits sur les pièges des annales. Bonus pour s’entraîner : chaque nuit est différente.' },
 ] as const;
 
 // Fiches UE3 citées par le Relecteur 2. Remplacer les intitulés par les numéros des fiches si besoin.
@@ -125,7 +125,7 @@ const censures = (why = 'Une patiente perdue de vue ou vivante en fin d’étude
     'On retire ces patients de l’étude',
   ], 'Comment traiter les sujets sortis sans événement ?');
 
-export const dossiers: Dossier[] = [
+const bank: Dossier[] = [
   ...make(1, [
     {
       id: 'avc', researcher: 0, title: 'AVC : A contre B « de référence »', source: 'CC1 Q10', map: 'z2p',
@@ -778,6 +778,15 @@ export const dossiers: Dossier[] = [
   ]),
 ];
 
+// 4 dossiers par bureau (20 stéthoscopes). Les autres rejoignent la pile de la nuit de garde.
+const offices = ['avc', 'mcnemar', 'fisher', 'reference', 'dosage', 'student2', 'temoins', 'jumeaux',
+  'hormone', 'concordance', 'hba1c', 'kappa', 'kaplan', 'logrank', 'cox', 'deces1an', 'renal', 'normale', 'simulrr', 'credib'];
+export const dossiers: Dossier[] = [
+  ...offices.map(id => bank.find(dossier => dossier.id === id)!),
+  ...bank.filter(dossier => !offices.includes(dossier.id)).map(dossier => ({ ...dossier, level: 6 })),
+];
+export const nightSize = 12;
+
 export function doorQuestion(door: Door) {
   if (door.question) return door.question;
   if (door.kind === 'conditions') return conditionsQuestion;
@@ -800,6 +809,6 @@ export function optionNote(door: Door, option: number) {
 }
 
 export const doorKey = (dossier: Dossier, index: number) => `${dossier.id}:${index}`;
-export const allDoors = dossiers.flatMap(dossier => dossier.doors.map((_, index) => ({ id: doorKey(dossier, index), mission: dossier.level })));
+export const allDoors = dossiers.filter(dossier => dossier.level <= 5).map(dossier => ({ id: dossier.id, mission: dossier.level }));
 export const gardeTotal = allDoors.length;
-export const levelTitles = levels.map((level, index) => index === 5 ? `Boss · ${level.title}` : `Niveau ${index + 1} · ${level.title}`);
+export const levelTitles = levels.slice(0, 5).map((level, index) => `${level.decor} · ${level.title}`);

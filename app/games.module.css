@@ -55,3 +55,8 @@
 @media(max-width:390px) { .score>span { gap:4px; } .score>span svg { width:24px; height:24px; } }
 .unitBox:nth-child(3) .unit { background:#f6e7c8; color:#6b4a1c; }
 .unitBox:nth-child(3) .unitHeader { background:#faf1df; }
+@media(min-width:1000px) {
+  .library { width:min(100%,1320px); padding-top:clamp(16px,3vh,32px); }
+  .intro { margin-bottom:16px; }
+  .units { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}

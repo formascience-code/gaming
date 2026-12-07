@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { researchers, type MapNode } from './dossiers';
+import { levels, researchers, type MapNode } from './dossiers';
 import styles from './garde.module.css';
 
 export type Mood = 'neutral' | 'puzzled' | 'relieved';
@@ -215,6 +215,62 @@ export function TestMap({ unlocked, fresh }: { unlocked: Set<MapNode>; fresh?: M
               : <text x="73" y="29" textAnchor="middle" fontSize="16" fill="#9d8d73" fontWeight="600">?</text>}
           </Card>;
         })}
+      </g>;
+    })}
+  </svg>;
+}
+
+export type DoorState = 'done' | 'current' | 'open' | 'locked';
+const plaques = ['URC', 'Laboratoire', 'Imagerie', 'Oncologie', 'Bibliothèque', 'Salle de garde'];
+
+export function Corridor({ states, earned, onEnter }: { states: DoorState[]; earned: number[]; onEnter: (level: number) => void }) {
+  return <svg className={styles.corridor} viewBox="0 0 1100 620" role="group" aria-label="Couloir de l’URC, avec les portes des bureaux">
+    <rect width="1100" height="62" fill="#e6e1d5"/>
+    {[90, 330, 570, 810, 1010].map(x => <g key={x}><rect x={x} y="18" width="120" height="16" rx="4" fill="#fff8e1"/><rect x={x - 10} y="34" width="140" height="5" fill="#00000010"/></g>)}
+    <rect y="62" width="1100" height="410" fill="#e4ece7"/>
+    <rect y="380" width="1100" height="92" fill="#c8d6cf"/>
+    <rect y="366" width="1100" height="10" rx="5" fill="#a88650"/>
+    <rect y="470" width="1100" height="150" fill="#d6dbd4"/>
+    {[500, 540, 590].map(y => <path key={y} d={`M0 ${y}H1100`} stroke="#c6ccc4" strokeWidth="2"/>)}
+    <path d="M60 490H1040M200 560H900" stroke="#ffffff90" strokeWidth="6" strokeLinecap="round"/>
+    <g transform="translate(430 78)"><rect width="240" height="40" rx="6" fill="#2b3742"/><text x="120" y="26" textAnchor="middle" fill="#fff8eb" fontSize="16" fontWeight="600">URC · CHU de Formaville</text></g>
+    {[155, 325, 495, 665, 835].map((x, i) => i % 2 === 0
+      ? <g key={x} transform={`translate(${x} 400)`}><path d="M-14 70L-10 40H10L14 70Z" fill="#a3372a"/><path d="M0 40C-24 20-16 0 0 -6C16 0 24 20 0 40Z" fill="#687e61"/><path d="M0 40C-10 18 -4 6 0 0M0 40C10 22 6 8 2 4" stroke="#8da183" strokeWidth="2" fill="none"/></g>
+      : <g key={x} transform={`translate(${x - 26} 418)`}><rect width="52" height="8" rx="3" fill="#3f6e73"/><rect y="-26" width="8" height="34" rx="3" fill="#3f6e73"/><path d="M6 8V40M46 8V40" stroke="#2b3742" strokeWidth="3"/></g>)}
+    {states.map((state, index) => {
+      const x = 60 + index * 170;
+      const boss = index === 5;
+      const locked = state === 'locked';
+      const leaf = boss ? (locked ? '#7d6874' : '#5b3346') : locked ? '#b1a593' : state === 'done' ? '#b98a55' : '#c99a5e';
+      const enter = () => { if (!locked) onEnter(index + 1); };
+      return <g key={index} className={locked ? undefined : styles.corridorDoor} role={locked ? undefined : 'button'} tabIndex={locked ? undefined : 0}
+        aria-label={locked ? `${plaques[index]} : verrouillé` : `Entrer : ${levels[index].decor}`} aria-disabled={locked || undefined}
+        onClick={enter} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); enter(); } }}>
+        {state === 'current' && <rect x={x - 14} y="174" width="148" height="300" rx="8" fill="#ffe3a3" opacity=".55" className={styles.doorGlow}/>}
+        <rect x={x - 6} y="186" width="132" height="288" rx="3" fill="#8f6b43"/>
+        <rect x={x} y="192" width="120" height="280" fill={leaf}/>
+        <rect x={x + 14} y="206" width="92" height="64" rx="3" fill={locked ? '#9eaab3' : boss ? '#26364d' : '#cfe0ea'} stroke="#00000030" strokeWidth="2"/>
+        {!locked && !boss && <path d={`M${x + 20} 262L${x + 46} 214M${x + 40} 266L${x + 70} 212`} stroke="#ffffffa0" strokeWidth="5" strokeLinecap="round"/>}
+        {boss && !locked && <><circle cx={x + 82} cy="226" r="7" fill="#f6e7b8"/><circle cx={x + 79} cy="223" r="6" fill="#26364d"/></>}
+        <rect x={x + 14} y="290" width="92" height="160" rx="3" fill="none" stroke="#00000022" strokeWidth="2"/>
+        <circle cx={x + 102} cy="340" r="6" fill="#e2bd79" stroke="#7a5a34" strokeWidth="2"/>
+        <g transform={`translate(${x - 12} 132)`}>
+          <rect width="144" height="44" rx="5" fill={boss ? '#a3372a' : locked ? '#f2efe8' : '#fffdf6'} stroke={boss ? '#7a2a20' : '#b9ab8f'}/>
+          <text x="72" y="20" textAnchor="middle" fontSize="14" fontWeight="700" fill={boss ? '#fff5d9' : '#2b3742'}>{plaques[index]}</text>
+          <text x="72" y="36" textAnchor="middle" fontSize="11" fill={boss ? '#ffe3c2' : '#5f6b66'}>{boss ? 'Bonus · 3 h' : `Bureau ${index + 1} · ${levels[index].time}`}</text>
+        </g>
+        {locked && <g transform={`translate(${x + 60} 360)`}><rect x="-16" y="-6" width="32" height="26" rx="4" fill="#5f6b66"/><path d="M-9 -6V-14A9 9 0 0 1 9 -14V-6" fill="none" stroke="#5f6b66" strokeWidth="5"/></g>}
+        {!boss && state !== 'locked' && <g transform={`translate(${x + 60} 500)`}>
+          <rect x="-44" y="-14" width="88" height="28" rx="14" fill={state === 'done' ? '#3e7266' : '#fff0d2'} stroke={state === 'done' ? '#3e7266' : '#d6ad59'}/>
+          <g transform="translate(-30 -9) scale(.75)" fill="none" stroke={state === 'done' ? '#fff' : '#9e3326'} strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4.5 3H3v4.8a5 5 0 0 0 10 0V3h-1.5M8 13v2.8a5.2 5.2 0 0 0 10.4 0V14"/><circle cx="18.4" cy="11.5" r="2.5"/>
+          </g>
+          <text x="10" y="5" textAnchor="middle" fontSize="13" fontWeight="700" fill={state === 'done' ? '#fff' : '#772c23'}>{state === 'done' ? '✓ ' : ''}{earned[index]}/4</text>
+        </g>}
+        {state === 'current' && <g transform={`translate(${x + 60} 548)`}><g className={styles.marker2}>
+          <circle r="22" fill="#fff5d9" stroke="#956f39" strokeWidth="2"/><circle r="11" fill="#3d2248"/><path d="M-6 0H6M0 -6V6" stroke="#fff8eb" strokeWidth="2"/>
+          <text y="44" textAnchor="middle" fontSize="13" fontWeight="700" fill="#3d2248">Entrer</text>
+        </g></g>}
       </g>;
     })}
   </svg>;
