@@ -146,8 +146,6 @@ export function TeacherPortrait({ id, mood = 'neutral', outfit = 'hospital', cla
   const browColor = id === 'isabelle' ? '#8a7356' : id === 'caroline' ? '#7a5a36' : '#3b2a22';
   let accessories: ReactNode;
   if (outfit === 'hospital') accessories = <g>
-    <path d="M63 124C60 146 70 158 80 158C90 158 100 146 97 124" fill="none" stroke="#9e3326" strokeWidth="3.2" strokeLinecap="round"/>
-    <circle cx="80" cy="160" r="5.5" fill="#d9dcdf" stroke="#6b7075" strokeWidth="1.6"/>
     <rect x="104" y="146" width="24" height="13" rx="2.5" fill="#fff" stroke="#b9b3a3"/>
     <rect x="107" y="149" width="9" height="2.4" rx="1" fill={look.badge}/><rect x="107" y="153" width="17" height="2" rx="1" fill="#d5d0c4"/>
   </g>;
