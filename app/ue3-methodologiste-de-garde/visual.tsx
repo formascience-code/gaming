@@ -344,11 +344,11 @@ export function Corridor({ states, earned, onEnter }: { states: DoorState[]; ear
         {state === 'done' && <g transform={`translate(${x + 65} 332)`}><circle r="18" fill="#3e7266"/><path d="M-8 0L-2 6L9 -6" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/></g>}
         <rect x={x + 104} y="400" width="12" height="46" rx="3" fill="#c8ced3" stroke="#a8b0b6"/>
         <rect x={x + 8} y="526" width="118" height="34" rx="2" fill="#c8ced3" opacity=".8"/>
-        {locked && <g transform={`translate(${x + 65} 448)`}>
+        <g transform={`translate(${x + 65} 448)`}>
           <path d="M-20 -14L0 -30L20 -14" fill="none" stroke="#8e8577" strokeWidth="1.5"/>
-          <rect x="-34" y="-14" width="68" height="26" rx="4" fill="#fff" stroke="#b4574b" strokeWidth="1.5"/>
-          <text y="4" textAnchor="middle" fontSize="12" fontWeight="700" fill="#a3372a">Bientôt</text>
-        </g>}
+          <rect x="-34" y="-14" width="68" height="26" rx="4" fill={locked ? '#fff' : '#e5f2ec'} stroke={locked ? '#b4574b' : '#3e7266'} strokeWidth="1.5"/>
+          <text y="4" textAnchor="middle" fontSize="12" fontWeight="700" fill={locked ? '#a3372a' : '#24584a'}>{locked ? 'Fermé' : 'Ouvert'}</text>
+        </g>
         <g transform={`translate(${x - 12} 186)`}>
           <rect width="154" height="48" rx="6" fill={locked ? '#f4f1ea' : '#fff'} stroke="#cfc6b4"/>
           <rect width="154" height="6" rx="3" fill={color} opacity={locked ? .45 : 1}/>

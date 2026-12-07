@@ -364,7 +364,7 @@ export default function GardeGame() {
             const open = boss ? currentLevel === 6 : index + 1 <= currentLevel;
             return <li key={item.title} className={complete && !active ? 'complete' : active ? 'active' : 'locked'} aria-current={active ? 'step' : undefined}>
               <span className="mission-badge">{complete ? '✓' : boss ? '★' : index + 1}</span>
-              <div><strong>{item.title}</strong><small>{`${item.decor} · ${complete ? 'Accompli' : open ? 'Ouvert' : 'Verrouillé'} · ${done}/4`}</small></div>
+              <div><strong>{item.title}</strong><small>{`${item.decor} · ${complete ? 'Accompli' : open ? 'Ouvert' : 'Fermé'} · ${done}/4`}</small></div>
             </li>;
           })}</ol>
           <p>Chaque dossier validé rapporte un stéthoscope.</p>
