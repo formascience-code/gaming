@@ -101,7 +101,8 @@ export default function GardeGame() {
   const levelEarned = levelDoors.filter(door => solved[door.id]).length;
   const remaining = bossEnd ? Math.max(0, bossEnd - now) : bossMinutes * 60000;
   const clock = `${Math.floor(remaining / 60000)}:${String(Math.floor(remaining / 1000) % 60).padStart(2, '0')}`;
-  const panelOpen = Boolean(play || showDebrief || bossOver);
+  const idle = !play && !showDebrief && !bossOver && Boolean(next);
+  const panelOpen = Boolean(play || showDebrief || bossOver || idle);
 
   useEffect(() => { panelHeading.current?.focus({ preventScroll: true }); }, [play?.id, play?.phase, play?.door, showDebrief, bossOver]);
 
@@ -313,12 +314,22 @@ export default function GardeGame() {
                   </div>
                 </article> : <button type="button" className={`${styles.folder} ${styles.closedFolder}`} disabled={!next || !ready || bossOver} onClick={start}>
                   <span className={styles.folderTab}>{next ? `Protocole n° ${dossiers.indexOf(next) + 1}` : 'Garde terminée'}</span>
-                  <span className={styles.closedLabel}>{next ? (next.level === 6 ? 'Commencer la nuit de garde' : 'Ouvrir le dossier') : 'Tous les dossiers sont traités'}</span>
+                  <span className={styles.flap}>
+                    <span className={styles.flapSticker}><small>URC · CHU de Formaville</small><strong>{next ? `Protocole n° ${dossiers.indexOf(next) + 1}` : 'Garde terminée'}</strong><small>{next ? `Demande de ${researchers[next.researcher].name}` : ''}</small></span>
+                    <span className={styles.closedLabel}>{next ? (next.level === 6 ? 'Commencer la nuit de garde' : 'Ouvrir le dossier') : 'Tous les dossiers sont traités'}</span>
+                  </span>
                 </button>}
               </Desk>}
           </div>
         </section>
       </div>
+
+      {idle && next && <section className="quiz-panel quiz-dialog" aria-labelledby="garde-panel">
+        <div className="dialog-head"><div className="eyebrow">{next.level === 6 ? 'Boss final' : `Niveau ${next.level}`} · Nouveau dossier</div></div>
+        <h2 id="garde-panel" ref={panelHeading} tabIndex={-1}>{next.level === 6 ? 'La nuit de garde commence' : 'Un dossier t’attend sur le bureau'}</h2>
+        <p className={styles.panelText}>{researchers[next.researcher].name}, {researchers[next.researcher].role.toLowerCase()}, a déposé le protocole n° {dossiers.indexOf(next) + 1}. {next.level === 6 ? `Tu as ${bossMinutes} minutes pour orienter les 12 dossiers.` : 'Lis-le, surligne les indices, puis franchis les portes une à une jusqu’au bon test.'}</p>
+        <button className="primary" type="button" disabled={!ready} onClick={start}>{next.level === 6 ? `Commencer la nuit (${bossMinutes} min)` : 'Ouvrir le dossier'} →</button>
+      </section>}
 
       {play && dossier && play.phase === 'read' && <section className="quiz-panel quiz-dialog" aria-labelledby="garde-panel">
         <div className="dialog-head"><div className="eyebrow">Niveau {level} · Lecture du dossier</div></div>

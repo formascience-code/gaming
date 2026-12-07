@@ -430,3 +430,39 @@
 }
 .clueList { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 0; padding: 0; list-style: none; }
 .clueList li { padding: 3px 8px; border-radius: 5px; background: #fff27a99; color: #3b3412; font-size: .74rem; font-weight: 600; }
+
+/* ------- Chemise bleue, même format fermée ou ouverte ------- */
+.folder { background: #7f9fb4; box-shadow: 0 7px 0 -2px #5f7f95, 0 3px 0 #557489, 0 26px 26px -10px #2a1a0aaa, 0 50px 60px -30px #2a1a0a66; }
+.folderTab { background: #7f9fb4; color: #f4f8fb; }
+.folderTab::after { background: #c9d9e4; }
+.sheet { min-height: 360px; }
+.closedFolder { display: block; min-height: 0; padding: 26px 16px 18px; }
+.closedFolder:hover:enabled { background: #8aabc0; }
+.closedFolder:hover:enabled .folderTab { background: #8aabc0; }
+.flap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 22px;
+  width: 100%;
+  min-height: 360px;
+  border-radius: 4px;
+  background: linear-gradient(160deg, #8cabbf, #7697ad);
+  box-shadow: inset 0 0 0 2px #6d8da3, 0 2px 0 #5f7f95;
+  transform: rotate(-.7deg);
+}
+.flapSticker {
+  display: grid;
+  gap: 3px;
+  padding: 12px 22px;
+  border-radius: 4px;
+  background: #fffdf6;
+  color: #2b3742;
+  text-align: center;
+  box-shadow: 0 2px 0 #00000022;
+  transform: rotate(-2deg);
+}
+.flapSticker small { font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: #6e665a; }
+.flapSticker strong { font-size: 1.1rem; color: var(--plum); }
+.closedLabel { border-color: #e2bd79; background: #fff8e8; }
