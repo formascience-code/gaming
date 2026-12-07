@@ -41,11 +41,11 @@ export const stations: Station[] = [
 export type Chemist = { name: string; role: string; skin: string; hair: string; style: 'short' | 'bob' | 'bun' | 'long' | 'bald'; glasses?: boolean };
 
 export const chemists: Chemist[] = [
-  { name: 'Dr Léa Fontaine', role: 'Chimiste analyticienne', skin: '#f2c9a5', hair: '#6b3f22', style: 'bun' },
-  { name: 'Dr Samuel Brun', role: 'Chimie de synthèse', skin: '#c98e62', hair: '#2b1d16', style: 'short', glasses: true },
-  { name: 'Dr Nadia Haddad', role: 'Ingénieure de recherche', skin: '#b8865e', hair: '#1f1a17', style: 'long' },
-  { name: 'Dr Hugo Lambert', role: 'Électrochimiste', skin: '#f0cfb0', hair: '#c39a5a', style: 'short' },
-  { name: 'Pr Claire Vidal', role: 'Directrice du laboratoire', skin: '#e9bf9a', hair: '#8e8a86', style: 'bob', glasses: true },
+  { name: 'Cécile Tritschler', role: 'Chimie analytique', skin: '#f2c9a5', hair: '#6b3f22', style: 'bun' },
+  { name: 'Isabelle Eyer', role: 'Chimie de synthèse', skin: '#efc7a4', hair: '#3b2a20', style: 'long' },
+  { name: 'Mazen Hanbali', role: 'Équipe de recherche', skin: '#c98e62', hair: '#2b1d16', style: 'short', glasses: true },
+  { name: 'Caroline Fabien', role: 'Électrochimie', skin: '#e9bf9a', hair: '#8a5a32', style: 'bob' },
+  { name: 'Cécile Tritschler', role: 'Direction du laboratoire', skin: '#f2c9a5', hair: '#6b3f22', style: 'bun' },
 ];
 
 export type Variant = {
