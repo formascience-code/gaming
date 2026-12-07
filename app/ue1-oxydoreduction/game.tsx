@@ -63,6 +63,7 @@ export default function RedoxGame() {
   const [flight, setFlight] = useState<{ x: number; y: number; dx: number; dy: number } | null>(null);
   const [arrival, setArrival] = useState(0);
   const [flip, setFlip] = useState<{ key: number; prev: Play } | null>(null);
+  const [opening, setOpening] = useState<{ key: number; face: React.ReactNode; color: string } | null>(null);
   const counter = useRef<HTMLButtonElement>(null);
   const stage = useRef<HTMLElement>(null);
   const restart = useRef<HTMLDialogElement>(null);
@@ -117,6 +118,12 @@ export default function RedoxGame() {
   function open(entry: Item) {
     const seen = save.seen[entry.id] ?? 0;
     setPlay({ id: entry.id, twin: seen % 2 === 1, retry: seen > 0, picked: [], first: null, phase: 'ask', rescue: null, earned: false });
+  }
+
+  function openNotebook(entry: Item) {
+    if (view === 'station' && !play && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      setOpening({ key: Date.now(), face: coverFace(), color: stationColors[room - 1] });
+    open(entry);
   }
 
   function flyStethoscope() {
@@ -236,10 +243,22 @@ export default function RedoxGame() {
       : <><b>1 stéthoscope en jeu.</b> Tu le gagnes si tu trouves la bonne réponse en 2 essais maximum.</>}</span>
   </p>;
 
+  function coverFace() {
+    return <>
+      <span className={styles.coverLabel}>
+        <small>Laboratoire FormaScience</small>
+        <strong>Cahier de laboratoire</strong>
+        <small>{next ? `Poste ${room} · Manip ${stationItems(room).indexOf(next) + 1}/4` : `Poste ${room} · terminé`}</small>
+        <small>{next ? person.name : '4 / 4 stéthoscopes'}</small>
+      </span>
+      {nextRetry && <span className={styles.redoStamp}>À reprendre</span>}
+    </>;
+  }
+
   const sidebarButton = view === 'lab'
     ? { label: currentStation <= 5 ? `Aller au poste ${currentStation} : ${stations[currentStation - 1].name}` : 'Voir le bilan', action: () => currentStation <= 5 ? enter(currentStation) : setResults(true) }
     : play || showDebrief ? { label: play ? 'Retour à la manip' : 'Voir le bilan du poste', action: () => panelHeading.current?.focus() }
-    : next ? { label: 'Ouvrir le cahier', action: () => open(next) }
+    : next ? { label: 'Ouvrir le cahier', action: () => openNotebook(next) }
     : { label: 'Retourner dans le labo', action: backToLab };
 
   return <main className={`shell ${styles.shell}`}>
@@ -303,16 +322,12 @@ export default function RedoxGame() {
                   <div className={styles.benchTop}>
                     {item && play && variant ? <article className={styles.notebook} aria-label={`Cahier de laboratoire : ${variant.manip}`}>
                       {renderPage(play, styles.page)}
+                      {opening && <div key={opening.key} className={`${styles.cover} ${styles.opening}`} aria-hidden="true" style={{ '--cover': opening.color } as React.CSSProperties}
+                        onAnimationEnd={event => { if (event.target === event.currentTarget) setOpening(null); }}>{opening.face}</div>}
                       {flip && <div key={flip.key} className={styles.turning} aria-hidden="true" onAnimationEnd={event => { if (event.target === event.currentTarget) setFlip(null); }}>{renderPage(flip.prev, styles.page)}</div>}
-                    </article> : <button key={next?.id ?? 'done'} type="button" className={`${styles.notebook} ${styles.cover} ${styles.dropIn}`} disabled={!idle} onClick={() => next && open(next)}
+                    </article> : <button key={next?.id ?? 'done'} type="button" className={`${styles.notebook} ${styles.cover} ${styles.dropIn}`} disabled={!idle} onClick={() => next && openNotebook(next)}
                       style={{ '--cover': stationColors[room - 1] } as React.CSSProperties}>
-                      <span className={styles.coverLabel}>
-                        <small>Laboratoire FormaScience</small>
-                        <strong>Cahier de laboratoire</strong>
-                        <small>{next ? `Poste ${room} · Manip ${stationItems(room).indexOf(next) + 1}/4` : `Poste ${room} · terminé`}</small>
-                        <small>{next ? person.name : '4 / 4 stéthoscopes'}</small>
-                      </span>
-                      {nextRetry && <span className={styles.redoStamp}>À reprendre</span>}
+                      {coverFace()}
                       {idle && <span className={styles.openLabel}>Ouvrir le cahier</span>}
                     </button>}
                     <BenchTools station={room}/>
@@ -330,7 +345,7 @@ export default function RedoxGame() {
         <p className={styles.panelText}>{`${person.name}, ${person.role.toLowerCase()}, ${nextRetry ? 'revient avec une manip proche de celle que tu as ratée' : 'te confie son cahier de laboratoire'}. Ouvre-le, lis la réaction et les données, puis réponds à la question.`}</p>
         {nextRetry && <p className={styles.redoBanner}><b>Manip à reprendre : même notion, autres valeurs.</b> Tu avais eu besoin du corrigé. C’est ta chance de gagner son stéthoscope.</p>}
         <p className={styles.stake}><Stethoscope size={20}/><span><b>Cette manip rapporte 1 stéthoscope.</b> Déjà gagnés à ce poste : {earnedBy[room - 1]} / 4.</span></p>
-        <button className="primary" type="button" disabled={!ready} onClick={() => open(next)}>Ouvrir le cahier →</button>
+        <button className="primary" type="button" disabled={!ready} onClick={() => openNotebook(next)}>Ouvrir le cahier →</button>
       </section>}
 
       {play && item && variant && play.phase === 'ask' && <section className="quiz-panel quiz-dialog" aria-labelledby="redox-panel">
