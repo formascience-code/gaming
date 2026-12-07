@@ -1,3 +1,5 @@
+import type { TeacherId } from '../teachers';
+
 export const gardeTitle = 'Choix du test statistique';
 export const gardeRoute = '/ue3-methodologiste-de-garde';
 export const bossMinutes = 8;
@@ -20,16 +22,14 @@ export const fiches = [
   'Fiche UE3 · Approche bayésienne',
 ];
 
+// Les profs de formaScience, un par bureau selon sa matière (portraits dans app/teachers.tsx).
 export const researchers = [
-  { name: 'Pr Guillaume Woessner', role: 'Neurologue', skin: '#f2c9a5', hair: '#6b3f2a', style: 'short', glasses: false },
-  { name: 'Hugo Lambert', role: 'Pharmacien', skin: '#e9b993', hair: '#2e2a28', style: 'short', glasses: true },
-  { name: 'Dr Inès Haddad', role: 'Biologiste', skin: '#c98f68', hair: '#1f1a17', style: 'bun', glasses: false },
-  { name: 'Léa Fontaine', role: 'Interne', skin: '#f6d5b8', hair: '#c58b4c', style: 'long', glasses: false },
-  { name: 'Pr Marc Weber', role: 'Néphrologue', skin: '#efc39f', hair: '#a7a29b', style: 'bald', glasses: true },
-  { name: 'Dr Sofia Rinaldi', role: 'Oncologue', skin: '#e2ad84', hair: '#3b2418', style: 'long', glasses: true },
-  { name: 'Dr Thomas Keller', role: 'Endocrinologue', skin: '#f0c7a6', hair: '#8a5a33', style: 'short', glasses: false },
-  { name: 'Dr Amina Diallo', role: 'Épidémiologiste', skin: '#8d5b3e', hair: '#17110e', style: 'bun', glasses: true },
-] as const;
+  { teacher: 'guillaume', name: 'Pr Guillaume Woessner', role: 'Biostatisticien' },
+  { teacher: 'caroline', name: 'Pr Caroline Fabien', role: 'Biologiste' },
+  { teacher: 'cecile', name: 'Pr Cécile Tritschler', role: 'Physicienne' },
+  { teacher: 'mazen', name: 'Pr Mazen Hanbali', role: 'Histologiste' },
+  { teacher: 'isabelle', name: 'Pr Isabelle Eyer', role: 'Biochimiste' },
+] as const satisfies readonly { teacher: TeacherId; name: string; role: string }[];
 
 export type DoorKind = 'but' | 'param' | 'compare' | 'series' | 'conditions' | 'side' | 'test' | 'custom';
 export type Door = { kind: DoorKind; answer: number; why: string; question?: string; options?: string[]; stamp?: string };
@@ -114,7 +114,7 @@ const test = (stamp: string, why: string, options: string[]): Door => ({ kind: '
 
 type Draft = Omit<Dossier, 'level' | 'topic' | 'test'> & { topic?: number };
 const make = (level: number, items: Draft[]): Dossier[] => items.map(item => ({
-  topic: level, ...item, level, test: item.doors[item.doors.length - 1].stamp!,
+  topic: level, ...item, level, researcher: item.researcher % researchers.length, test: item.doors[item.doors.length - 1].stamp!,
 }));
 
 const proportionConditions = (good: string) => [good, 'Non : un effectif calculé est < 5 → test exact de Fisher', 'Inutile de vérifier : n > 30 suffit toujours'];
@@ -786,8 +786,10 @@ export const bonusIds = ['homogeneite', 'mendel', 'glycemie', 'pente', 'b-origin
 export const bonusTotal = bonusIds.length;
 
 export const dossiers: Dossier[] = [
-  ...offices.map(id => bank.find(dossier => dossier.id === id)!),
-  ...bonusIds.map(id => ({ ...bank.find(dossier => dossier.id === id)!, level: 6 })),
+  // Bureau n : le dossier est apporté par le prof n (Recherche clinique → Guillaume Woessner, etc.).
+  ...offices.map((id, index) => ({ ...bank.find(dossier => dossier.id === id)!, researcher: Math.floor(index / 4) })),
+  // Chambre de garde : les cinq profs passent tour à tour.
+  ...bonusIds.map((id, index) => ({ ...bank.find(dossier => dossier.id === id)!, level: 6, researcher: index % researchers.length })),
 ];
 export const nightSize = 12;
 

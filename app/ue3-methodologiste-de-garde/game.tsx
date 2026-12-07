@@ -278,7 +278,7 @@ export default function GardeGame() {
     else setResults(true);
   }
 
-  const person = dossier ? (play!.twin ? (dossier.researcher + 4) % researchers.length : dossier.researcher)
+  const person = dossier ? dossier.researcher
     : (next ?? nightNext ?? levelDossiers(room)[0])?.researcher ?? 0;
   const errors = play?.results.includes('ko');
   const mood: Mood = !play ? 'neutral' : play.phase === 'verdict' ? (errors && !play.earned ? 'puzzled' : 'relieved') : play.wrong !== null || play.first !== null ? 'puzzled' : 'neutral';
