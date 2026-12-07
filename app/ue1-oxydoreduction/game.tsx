@@ -62,6 +62,7 @@ export default function RedoxGame() {
   const [results, setResults] = useState(false);
   const [flight, setFlight] = useState<{ x: number; y: number; dx: number; dy: number } | null>(null);
   const [arrival, setArrival] = useState(0);
+  const [flip, setFlip] = useState<{ key: number; prev: Play } | null>(null);
   const counter = useRef<HTMLButtonElement>(null);
   const stage = useRef<HTMLElement>(null);
   const restart = useRef<HTMLDialogElement>(null);
@@ -187,7 +188,34 @@ export default function RedoxGame() {
 
   const answerText = variant ? variant.answer.map(i => variant.options[i]).join(' · ') : '';
   const order = item && play ? displayOrder(item, play.twin) : [];
-  const nextLabel = debrief ? 'Voir le bilan du poste →' : 'Manip suivante →';
+  const nextLabel = debrief ? 'Voir le bilan du poste →' : 'Tourner la page : manip suivante →';
+
+  function renderPage(p: Play, className: string) {
+    const entry = byId[p.id];
+    const v = variantOf(entry, p.twin);
+    const answer = v.answer.map(i => v.options[i]).join(' · ');
+    const pos = stationItems(entry.mission).indexOf(entry) + 1;
+    return <div className={className}>
+      <header className={styles.pageHead}><span>Cahier de laboratoire</span><span>Poste {entry.mission} · Manip {pos}/4</span></header>
+      <p className={styles.manip}>{v.manip}{p.retry && <b className={styles.redoTag}>À reprendre</b>}</p>
+      <small className={styles.label}>Données</small>
+      <div className={styles.lines}>{dataLines(v.lines).map(line => <p key={line}>{line}</p>)}</div>
+      <div className={styles.goal}><small className={styles.label}>Objectif</small><p>{nb(v.prompt)}</p></div>
+      <div className={`${styles.result} ${p.phase === 'success' ? styles.resultOk : p.phase === 'correction' ? styles.resultKo : styles.resultEmpty}`}>
+        <small>Résultat</small>
+        {p.phase === 'ask' ? <i aria-hidden="true"/> : <span className={styles.ink}>{p.phase === 'correction' ? `Corrigé : ${answer}` : answer}</span>}
+      </div>
+      <footer className={styles.visa}><span>Visa : {chemists[entry.mission - 1].name}</span><span>{stations[entry.mission - 1].short}</span></footer>
+      {p.phase === 'success' && <span className={styles.validStamp} aria-hidden="true">Validé</span>}
+    </div>;
+  }
+
+  // Manip suivante : on tourne la page du cahier, sans le refermer.
+  function nextManip() {
+    if (!play || debrief || !next) { setPlay(null); return; }
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) setFlip({ key: Date.now(), prev: play });
+    open(next);
+  }
 
   const track = <ol className={styles.track} aria-label="Manips du poste">
     {stationItems(room).map((entry, index) => {
@@ -274,19 +302,8 @@ export default function RedoxGame() {
                   </figure>
                   <div className={styles.benchTop}>
                     {item && play && variant ? <article className={styles.notebook} aria-label={`Cahier de laboratoire : ${variant.manip}`}>
-                      <div className={styles.page}>
-                        <header className={styles.pageHead}><span>Cahier de laboratoire</span><span>Poste {room} · Manip {position}/4</span></header>
-                        <p className={styles.manip}>{variant.manip}{play.retry && <b className={styles.redoTag}>À reprendre</b>}</p>
-                        <small className={styles.label}>Données</small>
-                        <div className={styles.lines}>{dataLines(variant.lines).map(line => <p key={line}>{line}</p>)}</div>
-                        <div className={styles.goal}><small className={styles.label}>Objectif</small><p>{nb(variant.prompt)}</p></div>
-                        <div className={`${styles.result} ${play.phase === 'success' ? styles.resultOk : play.phase === 'correction' ? styles.resultKo : styles.resultEmpty}`}>
-                          <small>Résultat</small>
-                          {play.phase === 'ask' ? <i aria-hidden="true"/> : <span className={styles.ink}>{play.phase === 'correction' ? `Corrigé : ${answerText}` : answerText}</span>}
-                        </div>
-                        <footer className={styles.visa}><span>Visa : {person.name}</span><span>{stations[room - 1].short}</span></footer>
-                        {play.phase === 'success' && <span className={styles.validStamp} aria-hidden="true">Validé</span>}
-                      </div>
+                      {renderPage(play, styles.page)}
+                      {flip && <div key={flip.key} className={styles.turning} aria-hidden="true" onAnimationEnd={event => { if (event.target === event.currentTarget) setFlip(null); }}>{renderPage(flip.prev, styles.page)}</div>}
                     </article> : <button key={next?.id ?? 'done'} type="button" className={`${styles.notebook} ${styles.cover} ${styles.dropIn}`} disabled={!idle} onClick={() => next && open(next)}
                       style={{ '--cover': stationColors[room - 1] } as React.CSSProperties}>
                       <span className={styles.coverLabel}>
@@ -353,7 +370,7 @@ export default function RedoxGame() {
         </div></div>}
         <div className={styles.explain}><strong>À retenir</strong><p>{variant.explanation}</p></div>
         <p className={styles.source}>{item.source}</p>
-        <button className="primary" type="button" disabled={Boolean(flight)} onClick={() => setPlay(null)}>{nextLabel}</button>
+        <button className="primary" type="button" disabled={Boolean(flight)} onClick={nextManip}>{nextLabel}</button>
       </section>}
 
       {play && item && variant && play.phase === 'correction' && <section className="quiz-panel quiz-dialog" aria-labelledby="redox-panel">
@@ -377,7 +394,7 @@ export default function RedoxGame() {
           </div>
           {play.rescue !== null && <p className={play.earned ? styles.rescueOk : styles.rescueKo}><b>{play.earned ? 'Bien vu' : 'Raté'}, c’est {item.rescue.truth ? 'vrai' : 'faux'}.</b> {item.rescue.why}</p>}
         </section>
-        <button className="primary" type="button" disabled={play.rescue === null || Boolean(flight)} onClick={() => setPlay(null)}>{play.rescue === null ? 'Réponds au Vrai/Faux pour continuer' : nextLabel}</button>
+        <button className="primary" type="button" disabled={play.rescue === null || Boolean(flight)} onClick={nextManip}>{play.rescue === null ? 'Réponds au Vrai/Faux pour continuer' : nextLabel}</button>
       </section>}
 
       {showDebrief && debrief && <section className="mission-debrief quiz-panel" aria-labelledby="redox-debrief">
