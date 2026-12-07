@@ -346,14 +346,13 @@
 .warning .reviewerSeal { border-color: #b07a24; color: #b07a24; }
 .struck span { text-decoration: line-through; opacity: .7; }
 
-/* ------- Ouverture de porte ------- */
-.doorPanel { position: relative; overflow: hidden; }
-.doorway {
+/* ------- Porte entre deux décors ------- */
+.passage {
   position: absolute;
   z-index: 5;
   inset: 0;
   pointer-events: none;
-  animation: doorwayOut 1.5s ease both;
+  animation: doorwayOut 2.4s ease both;
 }
 .doorFrame { position: absolute; inset: 0; perspective: 1100px; background: #2b3742; border: 6px solid #8f6b43; border-radius: 13px; }
 .leaf {
@@ -377,9 +376,9 @@
 .leaf::before { top: 9%; height: 36%; }
 .leaf::after { bottom: 9%; height: 36%; }
 .leaf i { position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%; background: #e2bd79; box-shadow: 0 0 0 2px #7a5a34; }
-.leafLeft { left: 0; transform-origin: left center; animation: leafLeft .9s .45s cubic-bezier(.5,0,.3,1) both; }
+.leafLeft { left: 0; transform-origin: left center; animation: leafLeft 1.2s .9s cubic-bezier(.5,0,.3,1) both; }
 .leafLeft i { right: 12px; }
-.leafRight { right: 0; transform-origin: right center; animation: leafRight .9s .45s cubic-bezier(.5,0,.3,1) both; }
+.leafRight { right: 0; transform-origin: right center; animation: leafRight 1.2s .9s cubic-bezier(.5,0,.3,1) both; }
 .leafRight i { left: 12px; }
 .doorPlate {
   position: absolute;
@@ -399,16 +398,18 @@
   text-align: center;
   transform: translate(-50%, -50%);
   box-shadow: 0 6px 16px #00000040;
-  animation: plateOut .3s .4s ease both;
+  animation: plateOut .35s .75s ease both;
 }
 .doorPlate small { font-size: .74rem; font-weight: 500; color: #5b4a3a; }
 @keyframes leafLeft { to { transform: rotateY(-108deg); } }
 @keyframes leafRight { to { transform: rotateY(108deg); } }
 @keyframes plateOut { to { opacity: 0; transform: translate(-50%, -50%) scale(.9); } }
 @keyframes doorwayOut { 0%, 75% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
-.doorway .doorFrame { animation: frameFade 1.5s ease both; }
+.passage .doorFrame { animation: frameFade 2.4s ease both; }
 @keyframes frameFade { 0%, 40% { background: #2b3742; } 80%, 100% { background: transparent; border-color: transparent; } }
-@media (prefers-reduced-motion: reduce) { .doorway { display: none; } }
+@media (prefers-reduced-motion: reduce) { .passage { display: none; } }
+.passage .doorPlate { font-size: 1.3rem; padding: 14px 22px; }
+.passage .leaf i { width: 16px; height: 16px; }
 
 /* ------- Retour sur le surlignage ------- */
 .word, .clue { position: relative; }

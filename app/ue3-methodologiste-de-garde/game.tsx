@@ -67,6 +67,7 @@ export default function GardeGame() {
   const [bossEnd, setBossEnd] = useState<number | null>(null);
   const [bossOver, setBossOver] = useState(false);
   const [now, setNow] = useState(0);
+  const [passage, setPassage] = useState<number | null>(null);
   const counter = useRef<HTMLButtonElement>(null);
   const stage = useRef<HTMLElement>(null);
   const restart = useRef<HTMLDialogElement>(null);
@@ -182,7 +183,10 @@ export default function GardeGame() {
 
   function leaveDebrief() {
     persist(previous => ({ ...previous, progress: { ...previous.progress, debrief: undefined } }));
-    if (currentLevel <= 6) start();
+    if (currentLevel <= 6) {
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPassage(currentLevel);
+      start();
+    }
     else setResults(true);
   }
 
@@ -291,6 +295,13 @@ export default function GardeGame() {
             </div>
           </div>
           <div className={styles.drawing}>
+            {passage && <div key={passage} className={styles.passage} aria-hidden="true" onAnimationEnd={event => { if (event.target === event.currentTarget) setPassage(null); }}>
+              <div className={styles.doorFrame}>
+                <span className={`${styles.leaf} ${styles.leafLeft}`}><i/></span>
+                <span className={`${styles.leaf} ${styles.leafRight}`}><i/></span>
+                <b className={styles.doorPlate}>{levels[passage - 1].decor}<small>{passage === 6 ? 'Boss final' : `Niveau ${passage}`} · {levels[passage - 1].time}</small></b>
+              </div>
+            </div>}
             {mapOpen ? <div className={styles.printMap}><h2 className={styles.printTitle}>UE3 · Carte des tests · formaScience</h2><TestMap unlocked={unlocked} fresh={play?.fresh}/></div>
               : <Desk level={level}>
                 <figure className={styles.visitor}>
@@ -351,14 +362,7 @@ export default function GardeGame() {
         const door = dossier.doors[play.door];
         const options = doorOptions(door);
         const reviewing = play.wrong !== null;
-        return <section className={`quiz-panel quiz-dialog ${styles.doorPanel}`} aria-labelledby="garde-panel">
-          <div key={`${play.id}-${play.door}`} className={styles.doorway} aria-hidden="true">
-            <div className={styles.doorFrame}>
-              <span className={`${styles.leaf} ${styles.leafLeft}`}><i/></span>
-              <span className={`${styles.leaf} ${styles.leafRight}`}><i/></span>
-              <b className={styles.doorPlate}>Porte {play.door + 1}<small>{doorQuestion(door)}</small></b>
-            </div>
-          </div>
+        return <section className="quiz-panel quiz-dialog" aria-labelledby="garde-panel">
           <div className="dialog-head"><div className="eyebrow">{level === 6 ? 'Nuit de garde' : `Niveau ${level}`} · Porte {play.door + 1} sur {dossier.doors.length}</div></div>
           {doorTrack}
           <h2 id="garde-panel" ref={panelHeading} tabIndex={-1}>{doorQuestion(door)}</h2>
@@ -415,7 +419,7 @@ export default function GardeGame() {
           <strong>{levels[currentLevel - 1].title}</strong>
           <span>Destination · {levels[currentLevel - 1].decor}</span>
         </div> : <div className="debrief-unlock"><strong>Garde terminée ! Ta carte des tests est complète : imprime-la.</strong></div>}
-        <button className="primary" onClick={leaveDebrief}>{currentLevel <= 6 ? (currentLevel === 6 ? 'Entrer dans la salle de garde' : `Accéder au niveau ${currentLevel}`) : 'Voir le bilan final'}</button>
+        <button className="primary" onClick={leaveDebrief}>{currentLevel <= 6 ? `🚪 Pousser la porte : ${levels[currentLevel - 1].decor}` : 'Voir le bilan final'}</button>
       </section>}
 
       {bossOver && !play && <section className="mission-debrief quiz-panel" aria-labelledby="garde-night">
