@@ -290,11 +290,11 @@ export function Corridor({ states, earned, onEnter }: { states: DoorState[]; ear
     {states.map((_, i) => <g key={i}><rect x={left + i * gap + 10} y="14" width="110" height="16" rx="4" fill="#fff8de"/><ellipse cx={left + i * gap + 65} cy="78" rx="150" ry="150" fill="url(#corrLight)"/></g>)}
     {/* panneau directionnel suspendu */}
     <path d="M500 70V92M600 70V92" stroke="#b9b1a2" strokeWidth="2"/>
-    <g transform="translate(410 92)">
-      <rect width="280" height="40" rx="6" fill="#ffffff" stroke="#cfc6b4"/>
+    <g transform="translate(380 92)">
+      <rect width="340" height="40" rx="6" fill="#ffffff" stroke="#cfc6b4"/>
       <rect width="8" height="40" rx="3" fill="#3f8f8a"/>
       <g transform="translate(30 20)"><rect x="-9" y="-3" width="18" height="6" fill="#3f8f8a"/><rect x="-3" y="-9" width="6" height="18" fill="#3f8f8a"/></g>
-      <text x="152" y="26" textAnchor="middle" fontSize="15" fontWeight="700" fill="#2b4a47">{states.length > 5 ? 'Méthodologie · bureaux et garde' : 'Méthodologie · bureaux 1 à 5'}</text>
+      <text x="195" y="26" textAnchor="middle" fontSize="15" fontWeight="700" fill="#2b4a47">{states.length > 5 ? 'Méthodologie · bureaux et garde' : 'Méthodologie · bureaux 1 à 5'}</text>
     </g>
     {/* main courante */}
     <rect y="420" width="1100" height="10" rx="5" fill="#c39a63"/>
