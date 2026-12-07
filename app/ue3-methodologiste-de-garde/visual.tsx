@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { levels, researchers, type MapNode } from './dossiers';
+import { bonusTotal, levels, researchers, type MapNode } from './dossiers';
 import styles from './garde.module.css';
 
 export type Mood = 'neutral' | 'puzzled' | 'relieved';
@@ -251,8 +251,8 @@ export function TestMap({ unlocked, fresh }: { unlocked: Set<MapNode>; fresh?: M
 }
 
 export type DoorState = 'done' | 'current' | 'open' | 'locked';
-export const plaques = ['Recherche clinique', 'Laboratoire', 'Imagerie', 'Oncologie', 'Bibliothèque'];
-export const serviceColors = ['#3f8f8a', '#4a78b5', '#7a5aa6', '#c27a3a', '#5e8f4a'];
+export const plaques = ['Recherche clinique', 'Laboratoire', 'Imagerie', 'Oncologie', 'Bibliothèque', 'Chambre de garde'];
+export const serviceColors = ['#3f8f8a', '#4a78b5', '#7a5aa6', '#c27a3a', '#5e8f4a', '#3d2248'];
 
 export function Pictogram({ index, color }: { index: number; color: string }) {
   const stroke = { fill: 'none', stroke: '#fff', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -262,12 +262,14 @@ export function Pictogram({ index, color }: { index: number; color: string }) {
     {index === 1 && <path d="M-3 -7V-1L-7 6H7L3 -1V-7M-4.5 -7H4.5" {...stroke}/>}
     {index === 2 && <><rect x="-7" y="-6" width="14" height="10" rx="1.5" {...stroke}/><path d="M-3 7H3M0 4V7" {...stroke}/></>}
     {index === 3 && <path d="M0 -7C-4 -7 -4 -1 0 2L4 7M0 -7C4 -7 4 -1 0 2L-4 7" {...stroke}/>}
+    {index === 5 && <path d="M3 -8A8 8 0 1 0 8 4A6.5 6.5 0 0 1 3 -8Z" fill="#fff" stroke="none"/>}
     {index === 4 && <path d="M0 -4C-3 -6 -6 -6 -7 -5V6C-6 5 -3 5 0 7C3 5 6 5 7 6V-5C6 -6 3 -6 0 -4ZM0 -4V7" {...stroke} strokeWidth={1.6}/>}
   </g>;
 }
 
 export function Corridor({ states, earned, onEnter }: { states: DoorState[]; earned: number[]; onEnter: (level: number) => void }) {
-  const gap = 214;
+  const gap = states.length > 5 ? 178 : 214;
+  const decorScale = states.length > 5 ? .62 : 1;
   const left = (1100 - ((states.length - 1) * gap + 130)) / 2;
   return <svg className={styles.corridor} viewBox="0 0 1100 760" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Couloir du CHU de FormaScience, avec les portes des 5 bureaux">
     <defs>
@@ -292,7 +294,7 @@ export function Corridor({ states, earned, onEnter }: { states: DoorState[]; ear
       <rect width="280" height="40" rx="6" fill="#ffffff" stroke="#cfc6b4"/>
       <rect width="8" height="40" rx="3" fill="#3f8f8a"/>
       <g transform="translate(30 20)"><rect x="-9" y="-3" width="18" height="6" fill="#3f8f8a"/><rect x="-3" y="-9" width="6" height="18" fill="#3f8f8a"/></g>
-      <text x="152" y="26" textAnchor="middle" fontSize="15" fontWeight="700" fill="#2b4a47">Méthodologie · bureaux 1 à 5</text>
+      <text x="152" y="26" textAnchor="middle" fontSize="15" fontWeight="700" fill="#2b4a47">{states.length > 5 ? 'Méthodologie · bureaux et garde' : 'Méthodologie · bureaux 1 à 5'}</text>
     </g>
     {/* main courante */}
     <rect y="420" width="1100" height="10" rx="5" fill="#c39a63"/>
@@ -302,17 +304,17 @@ export function Corridor({ states, earned, onEnter }: { states: DoorState[]; ear
     {[600, 650, 715].map(y => <path key={y} d={`M0 ${y}H1100`} stroke="#d3d9d0" strokeWidth="1.5"/>)}
     <path d="M0 700H1100" stroke="#8fc3b5" strokeWidth="6"/>
     {/* chariot à gauche */}
-    <g transform="translate(6 470) scale(.8)">
+    {states.length <= 5 && <g transform="translate(6 470) scale(.8)">
       <rect x="0" y="0" width="56" height="86" rx="5" fill="#e9eef2" stroke="#b7c1c8"/>
       {[8, 34, 60].map(y => <g key={y}><rect x="5" y={y} width="46" height="20" rx="3" fill="#fff" stroke="#c8d0d6"/><rect x="22" y={y + 8} width="12" height="3" rx="1.5" fill="#9aa6ae"/></g>)}
       <rect x="-2" y="-6" width="60" height="7" rx="3" fill="#b7c1c8"/>
       <circle cx="10" cy="94" r="6" fill="#55606a"/><circle cx="46" cy="94" r="6" fill="#55606a"/>
       <rect x="14" y="-22" width="12" height="16" rx="2" fill="#c9e3f2"/><rect x="30" y="-18" width="14" height="12" rx="2" fill="#f4d6d6"/>
-    </g>
+    </g>}
     {/* décor entre les portes */}
     {states.slice(0, -1).map((_, i) => {
       const cx = left + i * gap + 130 + (gap - 130) / 2;
-      return <g key={i} transform={`translate(${cx} 0)`}>
+      return <g key={i} transform={`translate(${cx} 420) scale(${decorScale}) translate(0 -420)`}>
         {i === 0 && <g><rect x="-20" y="240" width="40" height="60" rx="3" fill="#fff" stroke="#cfc6b4"/><rect x="-20" y="240" width="40" height="10" rx="3" fill="#4a9fd0"/>
           <path d="M-8 266C-11 274-6 284 0 286C6 284 11 274 8 266L3 271V259M-3 271V259" fill="none" stroke="#4a9fd0" strokeWidth="2.5" strokeLinecap="round"/>
           <rect x="-8" y="350" width="16" height="30" rx="4" fill="#f1f3f5" stroke="#b7c1c8"/><rect x="-3" y="380" width="6" height="6" fill="#9aa6ae"/></g>}
@@ -354,14 +356,14 @@ export function Corridor({ states, earned, onEnter }: { states: DoorState[]; ear
           <rect width="154" height="6" rx="3" fill={color} opacity={locked ? .45 : 1}/>
           <g transform="translate(20 28)" opacity={locked ? .5 : 1}><Pictogram index={index} color={color}/></g>
           <text x="93" y="25" textAnchor="middle" fontSize="11.5" fontWeight="700" fill={locked ? '#7d8682' : '#2b3742'}>{plaques[index]}</text>
-          <text x="93" y="40" textAnchor="middle" fontSize="10.5" fill="#5f6b66">{`Bureau ${index + 1} · ${levels[index].time}`}</text>
+          <text x="93" y="40" textAnchor="middle" fontSize="10.5" fill="#5f6b66">{index === 5 ? `Bonus · ${levels[index].time}` : `Bureau ${index + 1} · ${levels[index].time}`}</text>
         </g>
         {!locked && <g transform={`translate(${x + 65} 620)`}>
           <rect x="-44" y="-14" width="88" height="28" rx="14" fill={state === 'done' ? '#3e7266' : '#fff0d2'} stroke={state === 'done' ? '#3e7266' : '#d6ad59'}/>
           <g transform="translate(-30 -9) scale(.75)" fill="none" stroke={state === 'done' ? '#fff' : '#9e3326'} strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
             <path d="M4.5 3H3v4.8a5 5 0 0 0 10 0V3h-1.5M8 13v2.8a5.2 5.2 0 0 0 10.4 0V14"/><circle cx="18.4" cy="11.5" r="2.5"/>
           </g>
-          <text x="10" y="5" textAnchor="middle" fontSize="13" fontWeight="700" fill={state === 'done' ? '#fff' : '#772c23'}>{state === 'done' ? '✓ ' : ''}{earned[index]}/4</text>
+          <text x="10" y="5" textAnchor="middle" fontSize="13" fontWeight="700" fill={state === 'done' ? '#fff' : '#772c23'}>{state === 'done' ? '✓ ' : ''}{earned[index]}/{index === 5 ? bonusTotal : 4}</text>
         </g>}
         {state === 'current' && <g transform={`translate(${x + 65} 672)`}><g className={styles.marker2}>
           <circle r="22" fill="#fff5d9" stroke="#956f39" strokeWidth="2"/><circle r="11" fill="#3d2248"/><path d="M-6 0H6M0 -6V6" stroke="#fff8eb" strokeWidth="2"/>

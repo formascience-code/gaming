@@ -1,5 +1,5 @@
 import type { Progress } from '../quiz';
-import { allDoors, dossiers } from './dossiers';
+import { allDoors, bonusIds, dossiers } from './dossiers';
 
 const key = 'formaScience.methodologisteDeGarde.v2';
 
@@ -11,12 +11,13 @@ export type GardeSave = {
   turn: number;
   mapped: string[];
   best: number;
+  bonus: string[];
 };
 
 const count = (value: unknown) => Number.isSafeInteger(value) && (value as number) > 0 ? value as number : 0;
 
 export function readGarde(): GardeSave {
-  const empty: GardeSave = { progress: { solved: {}, assistance: {} }, attempts: 0, seen: {}, deferred: {}, turn: 0, mapped: [], best: 0 };
+  const empty: GardeSave = { progress: { solved: {}, assistance: {} }, attempts: 0, seen: {}, deferred: {}, turn: 0, mapped: [], best: 0, bonus: [] };
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? 'null');
     if (!saved) return empty;
@@ -34,6 +35,7 @@ export function readGarde(): GardeSave {
     empty.turn = count(saved.turn);
     empty.best = count(saved.best);
     if (Array.isArray(saved.mapped)) empty.mapped = saved.mapped.filter((item: unknown) => typeof item === 'string');
+    if (Array.isArray(saved.bonus)) empty.bonus = bonusIds.filter(id => saved.bonus.includes(id));
     return empty;
   } catch {
     return empty;
