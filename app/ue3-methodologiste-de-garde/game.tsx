@@ -393,7 +393,7 @@ export default function GardeGame() {
         <p className={styles.panelText}>{room === 6
           ? `${nightSize} dossiers tirés au hasard parmi les pièges des annales, en ${bossMinutes} minutes. C’est un entraînement : pas de stéthoscope en jeu, mais ton record est gardé.`
           : `${researchers[next!.researcher].name}, ${researchers[next!.researcher].role.toLowerCase()}, vient de déposer un nouveau dossier : le protocole n° ${dossiers.indexOf(next!) + 1}. Lis-le, surligne les indices, puis franchis les étapes une à une jusqu’au bon test.`}</p>
-        {room <= 5 && <p className={styles.stake}><Stethoscope size={20}/><span><b>Dossier {earnedByLevel[room - 1] + 1} sur 4 de ce bureau.</b> Il rapporte 1 stéthoscope s’il est réussi sans corrigé.</span></p>}
+        {room <= 5 && <p className={styles.stake}><Stethoscope size={20}/><span><b>Ce dossier rapporte 1 stéthoscope</b> s’il est réussi sans corrigé. Déjà gagnés dans ce bureau : {earnedByLevel[room - 1]} / 4.</span></p>}
         <button className="primary" type="button" disabled={!ready} onClick={() => room === 6 ? startNight() : openDossier(next!)}>{room === 6 ? `Commencer la nuit (${bossMinutes} min)` : 'Ouvrir le dossier'} →</button>
       </section>}
 
