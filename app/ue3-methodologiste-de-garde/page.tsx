@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import GardeGame from './game';
 
 export const metadata: Metadata = {
-  title: 'UE3 - Méthodologiste de garde · formaScience Gaming',
+  title: 'UE3 - Choix du test statistique · formaScience Gaming',
 };
 
 export default function GardePage() {

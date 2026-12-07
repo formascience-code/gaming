@@ -9,7 +9,7 @@ import {
   levels, levelTitles, nightSize, optionNote, researchers, type Dossier, type MapNode,
 } from './dossiers';
 import { readGarde, saveGarde, type GardeSave } from './progress';
-import { Corridor, Desk, PaperClip, Researcher, TestMap, mapLeafCount, type DoorState, type Mood } from './visual';
+import { Corridor, Desk, Highlighters, PaperClip, Researcher, TestMap, mapLeafCount, type DoorState, type Mood } from './visual';
 import styles from './garde.module.css';
 
 type Result = 'ok' | 'ko';
@@ -109,8 +109,7 @@ export default function GardeGame() {
   const idle = view === 'office' && !play && !showDebrief && (room <= 5 ? Boolean(next) : !night?.over);
   const nightOver = inNight && !play && Boolean(night?.over);
   const panelOpen = view === 'office' && Boolean(play || showDebrief || idle || nightOver);
-  const doorStates: DoorState[] = [1, 2, 3, 4, 5, 6].map(item => item === 6 ? (currentLevel === 6 ? 'current' : 'locked')
-    : isLevelDone(item, solved) ? 'done' : item === currentLevel ? 'current' : 'locked');
+  const doorStates: DoorState[] = [1, 2, 3, 4, 5].map(item => isLevelDone(item, solved) ? 'done' : item === currentLevel ? 'current' : 'locked');
   const earnedByLevel = [1, 2, 3, 4, 5].map(item => levelDossiers(item).filter(entry => solved[entry.id]).length);
 
   useEffect(() => { panelHeading.current?.focus({ preventScroll: true }); }, [play?.id, play?.phase, play?.door, showDebrief, nightOver, view]);
@@ -268,7 +267,7 @@ export default function GardeGame() {
   </ol>;
 
   const sidebarButton = view === 'corridor'
-    ? { label: currentLevel === 6 ? 'Entrer en salle de garde' : `Entrer : ${levels[currentLevel - 1].decor}`, action: () => enter(currentLevel) }
+    ? { label: currentLevel === 6 ? 'Voir la carte des tests' : `Entrer : ${levels[currentLevel - 1].decor}`, action: () => currentLevel === 6 ? setMapOpen(true) : enter(currentLevel) }
     : play || showDebrief || nightOver ? { label: play ? 'Retour au dossier' : showDebrief ? 'Voir le bilan du bureau' : 'Voir la fin de la garde', action: () => panelHeading.current?.focus() }
     : room === 6 ? { label: `Commencer la nuit (${bossMinutes} min)`, action: startNight }
     : next ? { label: 'Ouvrir le dossier', action: () => openDossier(next) }
@@ -276,8 +275,8 @@ export default function GardeGame() {
 
   return <main className={`shell ${styles.shell}`}>
     <GameObjective missions={5} missionLabel="Bureaux" total={gardeTotal}
-      goal={`Parcours le couloir de l’URC, traite les dossiers des 5 bureaux et récolte les ${gardeTotal} stéthoscopes.`}
-      rule={<>Chaque bureau compte 4 dossiers. Chaque <strong>dossier validé</strong> rapporte <strong>1 stéthoscope</strong>. À chaque étape, le Relecteur 2 te laisse une seconde chance ; s’il doit donner le corrigé, le dossier reviendra plus tard. La salle de garde, au bout du couloir, est un bonus chronométré.</>}/>
+      goal={`Parcours le couloir du CHU de FormaScience, traite les dossiers des 5 bureaux et récolte les ${gardeTotal} stéthoscopes.`}
+      rule={<>Chaque bureau compte 4 dossiers. Chaque <strong>dossier validé</strong> rapporte <strong>1 stéthoscope</strong>. À chaque étape, le Relecteur 2 te laisse une seconde chance ; s’il doit donner le corrigé, le dossier reviendra plus tard.</>}/>
     <GameHeader title={`UE3 - ${gardeTitle}`}>
       <a className="control games-back" href="/">← Accueil</a>
       <button type="button" className="control restart-button" disabled={!ready || credits === 0 && save.attempts === 0}
@@ -291,18 +290,18 @@ export default function GardeGame() {
     <div className={panelOpen ? 'workspace challenge-open' : 'workspace'}>
       <aside className="sidebar">
         <section className="mission">
-          <div className="eyebrow">{view === 'corridor' ? 'COULOIR DE L’URC' : room === 6 ? 'BONUS · SALLE DE GARDE' : `BUREAU 0${room} / 05`}</div>
+          <div className="eyebrow">{view === 'corridor' ? 'COULOIR · CHU DE FORMASCIENCE' : room === 6 ? 'BONUS · SALLE DE GARDE' : `BUREAU 0${room} / 05`}</div>
           <h2>{view === 'corridor' && currentLevel === 6 ? 'Tous les bureaux sont traités' : levels[level - 1].title}</h2>
-          <div className="zone-pill"><i/> {view === 'corridor' ? 'Couloir · URC' : `${levels[level - 1].decor} · ${levels[level - 1].time}`}</div>
-          <p className="mission-count">{level <= 5 ? `${levelEarned} / 4 stéthoscopes pour ce bureau` : `Meilleure nuit : ${save.best} / ${nightSize} dossiers`}</p>
-          <p className="guidance">{view === 'corridor' ? (currentLevel === 6 ? 'Bravo ! La salle de garde t’attend au bout du couloir pour un entraînement chronométré.' : 'Avance dans le couloir et pousse la porte du bureau qui s’allume.') : showDebrief ? 'Bureau terminé. Ton bilan est disponible.' : guidance[level - 1]}</p>
+          <div className="zone-pill"><i/> {view === 'corridor' ? 'Couloir · CHU de FormaScience' : `${levels[level - 1].decor} · ${levels[level - 1].time}`}</div>
+          <p className="mission-count">{level <= 5 ? `${levelEarned} / 4 stéthoscopes pour ce bureau` : `${credits} / ${gardeTotal} stéthoscopes au total`}</p>
+          <p className="guidance">{view === 'corridor' ? (currentLevel === 6 ? 'Bravo ! Les 5 bureaux sont traités. Ouvre la carte des tests pour réviser.' : 'Avance dans le couloir et pousse la porte du bureau qui s’allume.') : showDebrief ? 'Bureau terminé. Ton bilan est disponible.' : guidance[level - 1]}</p>
           <button className="primary" disabled={!ready} onClick={sidebarButton.action}>{sidebarButton.label}</button>
         </section>
 
         <section className="route-card" aria-labelledby="garde-route">
           <div className="route-head"><h3 id="garde-route">Les 5 bureaux</h3><span>{credits} / {gardeTotal} stéthoscopes</span></div>
           <progress value={credits} max={gardeTotal} aria-label="Stéthoscopes du parcours"/>
-          <ol className="mission-track">{levels.map((item, index) => {
+          <ol className="mission-track">{levels.slice(0, 5).map((item, index) => {
             const boss = index === 5;
             const done = boss ? 0 : earnedByLevel[index];
             const complete = !boss && done === 4;
@@ -310,7 +309,7 @@ export default function GardeGame() {
             const open = boss ? currentLevel === 6 : index + 1 <= currentLevel;
             return <li key={item.title} className={complete && !active ? 'complete' : active ? 'active' : 'locked'} aria-current={active ? 'step' : undefined}>
               <span className="mission-badge">{complete ? '✓' : boss ? '★' : index + 1}</span>
-              <div><strong>{item.decor}</strong><small>{boss ? (open ? `Bonus · record ${save.best}/${nightSize}` : 'Bonus · verrouillé') : `${item.title} · ${complete ? 'Accompli' : open ? 'Ouvert' : 'Verrouillé'} · ${done}/4`}</small></div>
+              <div><strong>{item.title}</strong><small>{`${item.decor} · ${complete ? 'Accompli' : open ? 'Ouvert' : 'Verrouillé'} · ${done}/4`}</small></div>
             </li>;
           })}</ol>
           <p>Chaque dossier validé rapporte un stéthoscope.</p>
@@ -318,9 +317,9 @@ export default function GardeGame() {
       </aside>
 
       <div className="visual-column">
-        <section ref={stage} className={`stage ${styles.stage}`} aria-label={view === 'corridor' ? 'Couloir de l’URC' : levels[room - 1].decor}>
+        <section ref={stage} className={`stage ${styles.stage}`} aria-label={view === 'corridor' ? 'Couloir du CHU de FormaScience' : levels[room - 1].decor}>
           <div className={styles.toolbar}>
-            <h2>{mapOpen ? 'Carte des tests' : view === 'corridor' ? 'Couloir de l’URC · CHU de Formaville' : `${levels[room - 1].decor} · ${levels[room - 1].time}`}</h2>
+            {(mapOpen || view !== 'corridor') && <h2>{mapOpen ? 'Carte des tests' : view === 'corridor' ? 'Couloir · CHU de FormaScience' : `${levels[room - 1].decor} · ${levels[room - 1].time}`}</h2>}
             <div className={styles.controls}>
               {inNight && night?.end && !night.over && <span className={`${styles.timer} ${remaining < 60000 ? styles.timerLow : ''}`} role="timer" aria-label={`Temps restant ${clock}`}>⏱ {clock}</span>}
               {view === 'office' && !mapOpen && <button type="button" className="control" onClick={backToCorridor}>← Couloir</button>}
@@ -344,11 +343,12 @@ export default function GardeGame() {
                   <figcaption><strong>{researchers[person].name}</strong><span>{researchers[person].role}</span></figcaption>
                   {bubble && <p className={styles.bubble} aria-live="polite">{bubble}</p>}
                 </figure>
+                <div className={styles.deskTop}>
                 {dossier && play ? <article className={styles.folder} aria-label={`Dossier : ${dossier.title}`}>
                   <span className={styles.folderTab}>Protocole n° {dossiers.indexOf(dossier) + 1}</span>
                   <div className={styles.sheet}>
                     <PaperClip/>
-                    <header className={styles.sheetHead}><span>URC · CHU de Formaville</span><span>{room === 6 && night ? `Garde · dossier ${night.index + 1}/${night.queue.length}` : `Bureau ${room}`}</span></header>
+                    <header className={styles.sheetHead}><span>CHU de FormaScience</span><span>{room === 6 && night ? `Garde · dossier ${night.index + 1}/${night.queue.length}` : `Bureau ${room}`}</span></header>
                     <p className={styles.requester}>Demande de {researchers[person].name}, {researchers[person].role.toLowerCase()}</p>
                     {dossier.pair && room <= 5 && <span className={styles.pair}>Dossier jumeau</span>}
                     <div className={styles.sheetBody}>
@@ -364,10 +364,12 @@ export default function GardeGame() {
                   onClick={() => room === 6 ? startNight() : next && openDossier(next)}>
                   <span className={styles.folderTab}>{next ? `Protocole n° ${dossiers.indexOf(next) + 1}` : room === 6 ? 'Nuit de garde' : 'Bureau terminé'}</span>
                   <span className={styles.flap}>
-                    <span className={styles.flapSticker}><small>URC · CHU de Formaville</small><strong>{next ? `Protocole n° ${dossiers.indexOf(next) + 1}` : room === 6 ? `${nightSize} dossiers` : 'Bureau terminé'}</strong><small>{next ? `Demande de ${researchers[next.researcher].name}` : room === 6 ? `${bossMinutes} minutes` : ''}</small></span>
+                    <span className={styles.flapSticker}><small>CHU de FormaScience</small><strong>{next ? `Protocole n° ${dossiers.indexOf(next) + 1}` : room === 6 ? `${nightSize} dossiers` : 'Bureau terminé'}</strong><small>{next ? `Demande de ${researchers[next.researcher].name}` : room === 6 ? `${bossMinutes} minutes` : ''}</small></span>
                     {idle && <span className={styles.closedLabel}>{room === 6 ? 'Commencer la nuit de garde' : 'Ouvrir le dossier'}</span>}
                   </span>
                 </button>}
+                <Highlighters active={play?.phase === 'read'}/>
+                </div>
               </Desk>}
           </div>
         </section>
@@ -453,9 +455,9 @@ export default function GardeGame() {
         <p className="debrief-total">{credits} / {gardeTotal} stéthoscopes au total</p>
         <div className="debrief-location"><strong>À retenir</strong><p>{levels[debrief - 1].summary}</p></div>
         <div className="debrief-unlock">
-          <span className="eyebrow">{currentLevel === 6 ? 'Salle de garde débloquée' : 'Porte suivante déverrouillée'}</span>
-          <strong>{levels[currentLevel - 1].decor}</strong>
-          <span>{currentLevel === 6 ? 'Bonus chronométré, au bout du couloir' : `Bureau ${currentLevel} · ${levels[currentLevel - 1].title}`}</span>
+          <span className="eyebrow">{currentLevel === 6 ? 'Parcours terminé' : 'Porte suivante déverrouillée'}</span>
+          <strong>{currentLevel === 6 ? 'Les 5 bureaux sont terminés' : levels[currentLevel - 1].decor}</strong>
+          <span>{currentLevel === 6 ? 'Ta carte des tests est complète : imprime-la pour réviser.' : `Bureau ${currentLevel} · ${levels[currentLevel - 1].title}`}</span>
         </div>
         <button className="primary" onClick={leaveDebrief}>Retourner dans le couloir →</button>
       </section>}

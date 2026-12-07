@@ -142,6 +142,36 @@ export function Desk({ level, children }: { level: number; children: ReactNode }
   </div>;
 }
 
+const markerColors = [
+  { body: '#f6e04b', dark: '#c9b21f', tip: '#fff27a', label: 'jaune' },
+  { body: '#f48fb8', dark: '#c9628c', tip: '#ffb3d1', label: 'rose' },
+  { body: '#86d98f', dark: '#55ad60', tip: '#b4f0ba', label: 'vert' },
+];
+
+export function Highlighters({ active = false }: { active?: boolean }) {
+  return <svg className={styles.highlighters} viewBox="0 0 120 230" aria-hidden="true">
+    <ellipse cx="62" cy="214" rx="50" ry="9" fill="#3a25103a"/>
+    {markerColors.map((color, index) => {
+      const lifted = active && index === 0;
+      const x = 18 + index * 30;
+      return <g key={color.label} transform={`translate(${x} ${lifted ? 6 : 26 + index * 4}) rotate(${lifted ? -12 : 4 - index * 3} 12 90)`} className={lifted ? styles.markerLifted : undefined}>
+        <rect x="2" y="190" width="20" height="6" rx="3" fill="#00000026" transform="translate(4 -4)"/>
+        <rect x="0" y="34" width="24" height="150" rx="7" fill={color.body}/>
+        <rect x="0" y="34" width="7" height="150" rx="3.5" fill="#ffffff55"/>
+        <rect x="0" y="150" width="24" height="34" rx="7" fill={color.dark}/>
+        <text x="12" y="112" fill="#00000055" fontSize="9" fontWeight="700" textAnchor="middle" transform="rotate(-90 12 112)">FLUO</text>
+        {lifted ? <>
+          <path d="M5 34L8 18H16L19 34Z" fill="#e8e1d0"/>
+          <path d="M8 18L10 8H14L16 18Z" fill={color.tip}/>
+        </> : <>
+          <rect x="-1" y="0" width="26" height="40" rx="8" fill={color.dark}/>
+          <rect x="20" y="6" width="5" height="30" rx="2.5" fill={color.body}/>
+        </>}
+      </g>;
+    })}
+  </svg>;
+}
+
 export function PaperClip() {
   return <svg className={styles.clip} viewBox="0 0 30 70" aria-hidden="true">
     <path d="M10 60V14Q10 5 17 5Q24 5 24 14V54Q24 64 15 64Q6 64 6 54V20" fill="none" stroke="#8b939b" strokeWidth="3.4" strokeLinecap="round"/>
@@ -221,24 +251,23 @@ export function TestMap({ unlocked, fresh }: { unlocked: Set<MapNode>; fresh?: M
 }
 
 export type DoorState = 'done' | 'current' | 'open' | 'locked';
-const plaques = ['URC', 'Laboratoire', 'Imagerie', 'Oncologie', 'Bibliothèque', 'Salle de garde'];
+const plaques = ['Recherche clinique', 'Laboratoire', 'Imagerie', 'Oncologie', 'Bibliothèque', 'Salle de garde'];
 
 export function Corridor({ states, earned, onEnter }: { states: DoorState[]; earned: number[]; onEnter: (level: number) => void }) {
-  return <svg className={styles.corridor} viewBox="0 0 1100 620" role="group" aria-label="Couloir de l’URC, avec les portes des bureaux">
+  return <svg className={styles.corridor} viewBox="0 0 1100 620" role="group" aria-label="Couloir du CHU de FormaScience, avec les portes des 5 bureaux">
     <rect width="1100" height="62" fill="#e6e1d5"/>
-    {[90, 330, 570, 810, 1010].map(x => <g key={x}><rect x={x} y="18" width="120" height="16" rx="4" fill="#fff8e1"/><rect x={x - 10} y="34" width="140" height="5" fill="#00000010"/></g>)}
+    {[50, 270, 490, 710, 930].map(x => <g key={x}><rect x={x} y="18" width="120" height="16" rx="4" fill="#fff8e1"/><rect x={x - 10} y="34" width="140" height="5" fill="#00000010"/></g>)}
     <rect y="62" width="1100" height="410" fill="#e4ece7"/>
     <rect y="380" width="1100" height="92" fill="#c8d6cf"/>
     <rect y="366" width="1100" height="10" rx="5" fill="#a88650"/>
     <rect y="470" width="1100" height="150" fill="#d6dbd4"/>
     {[500, 540, 590].map(y => <path key={y} d={`M0 ${y}H1100`} stroke="#c6ccc4" strokeWidth="2"/>)}
     <path d="M60 490H1040M200 560H900" stroke="#ffffff90" strokeWidth="6" strokeLinecap="round"/>
-    <g transform="translate(430 78)"><rect width="240" height="40" rx="6" fill="#2b3742"/><text x="120" y="26" textAnchor="middle" fill="#fff8eb" fontSize="16" fontWeight="600">URC · CHU de Formaville</text></g>
     {[155, 325, 495, 665, 835].map((x, i) => i % 2 === 0
       ? <g key={x} transform={`translate(${x} 400)`}><path d="M-14 70L-10 40H10L14 70Z" fill="#a3372a"/><path d="M0 40C-24 20-16 0 0 -6C16 0 24 20 0 40Z" fill="#687e61"/><path d="M0 40C-10 18 -4 6 0 0M0 40C10 22 6 8 2 4" stroke="#8da183" strokeWidth="2" fill="none"/></g>
       : <g key={x} transform={`translate(${x - 26} 418)`}><rect width="52" height="8" rx="3" fill="#3f6e73"/><rect y="-26" width="8" height="34" rx="3" fill="#3f6e73"/><path d="M6 8V40M46 8V40" stroke="#2b3742" strokeWidth="3"/></g>)}
     {states.map((state, index) => {
-      const x = 60 + index * 170;
+      const x = (1100 - (states.length * 170 - 50)) / 2 + index * 170;
       const boss = index === 5;
       const locked = state === 'locked';
       const leaf = boss ? (locked ? '#7d6874' : '#5b3346') : locked ? '#b1a593' : state === 'done' ? '#b98a55' : '#c99a5e';

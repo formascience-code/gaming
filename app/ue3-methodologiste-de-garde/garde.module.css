@@ -523,3 +523,45 @@
 .folder { max-width: none; height: 356px; margin-top: 4px; }
 .closedFolder { height: 356px; }
 .sheet, .flap { height: 304px; }
+
+/* ------- Dossier au format A4 + surligneurs ------- */
+.deskTop { display: flex; justify-content: center; align-items: flex-start; gap: clamp(14px, 3vw, 40px); padding-top: 18px; }
+.folder, .closedFolder {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  flex: none;
+  width: auto;
+  max-width: 100%;
+  height: clamp(420px, calc(100vh - 370px), 560px);
+  aspect-ratio: 210 / 297;
+  margin: 0;
+  padding: 24px 14px 16px;
+}
+.sheet, .flap { height: auto; min-height: 0; }
+.sheet { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); padding: 20px 20px 14px; }
+.sheetBody { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 118px; gap: 8px; }
+.protocol { font-size: clamp(.82rem, 1.05vw, .94rem); line-height: 1.65; }
+.stamps {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: center;
+  gap: 6px 8px;
+  padding: 6px 0 0;
+  border-left: 0;
+  border-top: 1px dashed #d8cfb9;
+}
+.stamps::before { flex-basis: 100%; text-align: center; }
+.highlighters { flex: none; width: clamp(70px, 9vw, 110px); margin-top: clamp(60px, 12vh, 140px); filter: drop-shadow(0 4px 4px #3a251033); }
+.markerLifted { transition: transform .3s ease; }
+@media (max-width: 700px) {
+  .deskTop { flex-direction: column; align-items: stretch; }
+  .folder, .closedFolder { width: 100%; height: auto; aspect-ratio: auto; }
+  .sheet, .flap { min-height: 300px; }
+  .sheetBody { grid-template-rows: auto auto; }
+  .highlighters { display: none; }
+}
+.closedFolder { display: block; }
+.closedFolder .flap { height: 100%; }
+@media (max-width: 700px) { .closedFolder .flap { height: auto; } }
+.controls { margin-left: auto; }

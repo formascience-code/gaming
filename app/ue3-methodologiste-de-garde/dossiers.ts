@@ -1,9 +1,9 @@
-export const gardeTitle = 'Méthodologiste de garde';
+export const gardeTitle = 'Choix du test statistique';
 export const gardeRoute = '/ue3-methodologiste-de-garde';
 export const bossMinutes = 8;
 
 export const levels = [
-  { title: 'Proportions', decor: 'Bureau de l’URC', time: '23 h', summary: 'Une proportion se compare à une référence connue π₀ (Z), à une autre proportion observée (Z, ou Fisher si les effectifs calculés sont < 5), ou à plusieurs autres (χ² d’homogénéité). Mêmes sujets : McNemar sur les paires discordantes. Distribution théorique : χ² d’ajustement.' },
+  { title: 'Proportions', decor: 'Unité de recherche clinique', time: '23 h', summary: 'Une proportion se compare à une référence connue π₀ (Z), à une autre proportion observée (Z, ou Fisher si les effectifs calculés sont < 5), ou à plusieurs autres (χ² d’homogénéité). Mêmes sujets : McNemar sur les paires discordantes. Distribution théorique : χ² d’ajustement.' },
   { title: 'Moyennes', decor: 'Laboratoire d’analyses', time: '0 h 30', summary: 'n > 30 : la moyenne suit une loi normale (Z). Petits effectifs : Student, à condition de supposer la normalité, et l’égalité des variances pour deux groupes (nA + nB − 2 ddl). Séries appariées : on compare la moyenne des différences à 0.' },
   { title: 'Liaison et accord', decor: 'Service d’imagerie', time: '1 h', summary: 'Liaison entre deux variables quantitatives : Pearson ou test de la pente, à n − 2 ddl. Variable à expliquer binaire : régression logistique. Accord : kappa de Cohen (2 juges) ou de Fleiss (3 ou plus) pour des classements, Bland & Altman pour des mesures. Corrélation et concordance ne sont pas la même chose.' },
   { title: 'Survie', decor: 'Couloir d’oncologie', time: '1 h 45', summary: 'Kaplan-Meier estime une courbe de survie, ce n’est pas un test. Le log-rank compare k courbes à k − 1 ddl. Le modèle de Cox donne un HR ajusté, sous l’hypothèse des risques proportionnels. Les censures ne sont pas des événements.' },
