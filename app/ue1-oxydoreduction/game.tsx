@@ -68,6 +68,7 @@ export default function RedoxGame() {
   const stage = useRef<HTMLElement>(null);
   const restart = useRef<HTMLDialogElement>(null);
   const panelHeading = useRef<HTMLHeadingElement>(null);
+  const benchTop = useRef<HTMLDivElement>(null);
 
   useEffect(() => { setSave(readRedox()); setReady(true); }, []);
 
@@ -123,6 +124,7 @@ export default function RedoxGame() {
   function openNotebook(entry: Item) {
     if (view === 'station' && !play && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
       setOpening({ key: Date.now(), face: coverFace(), color: stationColors[room - 1] });
+    showNotebook();
     open(entry);
   }
 
@@ -218,7 +220,15 @@ export default function RedoxGame() {
   }
 
   // Manip suivante : on tourne la page du cahier, sans le refermer.
+  // Sur téléphone, on remonte jusqu’au cahier pour voir la page se tourner.
+  function showNotebook() {
+    if (!window.matchMedia('(max-width: 700px)').matches) return;
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    requestAnimationFrame(() => benchTop.current?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' }));
+  }
+
   function nextManip() {
+    showNotebook();
     if (!play || debrief || !next) { setPlay(null); return; }
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) setFlip({ key: Date.now(), prev: play });
     open(next);
@@ -319,7 +329,7 @@ export default function RedoxGame() {
                     <figcaption><strong>{person.name}</strong><span>{person.role}</span></figcaption>
                     <p className={styles.bubble} aria-live="polite">{bubble}</p>
                   </figure>
-                  <div className={styles.benchTop}>
+                  <div ref={benchTop} className={styles.benchTop}>
                     {item && play && variant ? <article className={styles.notebook} aria-label={`Cahier de laboratoire : ${variant.manip}`}>
                       {renderPage(play, styles.page)}
                       {opening && <div key={opening.key} className={`${styles.cover} ${styles.opening}`} aria-hidden="true" style={{ '--cover': opening.color } as React.CSSProperties}
@@ -345,7 +355,7 @@ export default function RedoxGame() {
         <p className={styles.panelText}>{`${person.name}, ${person.role.toLowerCase()}, ${nextRetry ? 'revient avec une manip proche de celle que tu as ratée' : 'te confie son cahier de laboratoire'}. Ouvre-le, lis la réaction et les données, puis réponds à la question.`}</p>
         {nextRetry && <p className={styles.redoBanner}><b>Manip à reprendre : même notion, autres valeurs.</b> Tu avais eu besoin du corrigé. C’est ta chance de gagner son stéthoscope.</p>}
         <p className={styles.stake}><Stethoscope size={20}/><span><b>Cette manip rapporte 1 stéthoscope.</b> Déjà gagnés à ce poste : {earnedBy[room - 1]} / 4.</span></p>
-        <button className="primary" type="button" disabled={!ready} onClick={() => openNotebook(next)}>Ouvrir le cahier →</button>
+        <button className={`primary ${styles.mainAction}`} type="button" disabled={!ready} onClick={() => openNotebook(next)}>Ouvrir le cahier →</button>
       </section>}
 
       {play && item && variant && play.phase === 'ask' && <section className="quiz-panel quiz-dialog" aria-labelledby="redox-panel">
@@ -385,7 +395,7 @@ export default function RedoxGame() {
         </div></div>}
         <div className={styles.explain}><strong>À retenir</strong><p>{variant.explanation}</p></div>
         <p className={styles.source}>{item.source}</p>
-        <button className="primary" type="button" disabled={Boolean(flight)} onClick={nextManip}>{nextLabel}</button>
+        <button className={`primary ${styles.mainAction}`} type="button" disabled={Boolean(flight)} onClick={nextManip}>{nextLabel}</button>
       </section>}
 
       {play && item && variant && play.phase === 'correction' && <section className="quiz-panel quiz-dialog" aria-labelledby="redox-panel">
@@ -409,7 +419,7 @@ export default function RedoxGame() {
           </div>
           {play.rescue !== null && <p className={play.earned ? styles.rescueOk : styles.rescueKo}><b>{play.earned ? 'Bien vu' : 'Raté'}, c’est {item.rescue.truth ? 'vrai' : 'faux'}.</b> {item.rescue.why}</p>}
         </section>
-        <button className="primary" type="button" disabled={play.rescue === null || Boolean(flight)} onClick={nextManip}>{play.rescue === null ? 'Réponds au Vrai/Faux pour continuer' : nextLabel}</button>
+        <button className={`primary ${styles.mainAction}`} type="button" disabled={play.rescue === null || Boolean(flight)} onClick={nextManip}>{play.rescue === null ? 'Réponds au Vrai/Faux pour continuer' : nextLabel}</button>
       </section>}
 
       {showDebrief && debrief && <section className="mission-debrief quiz-panel" aria-labelledby="redox-debrief">
