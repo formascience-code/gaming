@@ -39,14 +39,14 @@ export const stations: Station[] = [
   },
 ];
 
-// Les profs de chimie de formaScience, un par poste (portraits partagés dans app/teachers.tsx).
+// Cécile Tritschler accueille à chaque poste (portraits partagés dans app/teachers.tsx).
 export type Chemist = { teacher: TeacherId; name: string; role: string };
 
 export const chemists: Chemist[] = [
   { teacher: 'cecile', name: 'Cécile Tritschler', role: 'Chimie générale' },
-  { teacher: 'isabelle', name: 'Isabelle Eyer', role: 'Chimie organique' },
   { teacher: 'cecile', name: 'Cécile Tritschler', role: 'Chimie générale' },
-  { teacher: 'isabelle', name: 'Isabelle Eyer', role: 'Chimie organique' },
+  { teacher: 'cecile', name: 'Cécile Tritschler', role: 'Chimie générale' },
+  { teacher: 'cecile', name: 'Cécile Tritschler', role: 'Chimie générale' },
   { teacher: 'cecile', name: 'Cécile Tritschler', role: 'Électrochimie' },
 ];
 
